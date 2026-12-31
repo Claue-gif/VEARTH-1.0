@@ -2142,11 +2142,11 @@ else if(d.boat){const k=+d.boat;if(bag.boat>=k||!pay(BOATPRICE[k]))return;bag.bo
 saveBag();openShop(m)};
 // ---- three suns, night, rain and cave darkness ----
 let dayShift=-performance.now()/1000+20;
-const DAY=420,dayTime=()=>((performance.now()/1000+dayShift)%DAY+DAY)%DAY;
+const DAY=420,dayTime=()=>315;
 const lights=scene.children.filter(o=>o.isLight),base=lights.map(l=>[l.intensity,l.color.clone()]),night=new T.Color(0x6f86d8),warm=new T.Color(0xffa766),lamp=new T.PointLight(0xffc27a,0,16,1.6);scene.add(lamp);
 const smooth=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)};
 let dark=0,raining=false,skyKey='';
-function sky(){const t=dayTime(),game=mode==='game',cave=game&&player.position.x>1500;dark=Math.max(game?smooth(230,275,t)*(1-smooth(360,405,t)):0,cave?0:fwNight);const dusk=game?Math.max(0,1-Math.abs(t-245)/40,1-Math.abs(t-390)/30):0;raining=game&&!cave&&t>150&&t<195&&(inOld(target.x,target.z)||regionAt(target.x,target.z)==='Bright Field');const wet=raining?.82:1;
+function sky(){const t=dayTime(),game=mode==='game',cave=game&&player.position.x>1500;dark=cave?0:1;const dusk=game?Math.max(0,1-Math.abs(t-245)/40,1-Math.abs(t-390)/30):0;raining=game&&!cave&&t>150&&t<195&&(inOld(target.x,target.z)||regionAt(target.x,target.z)==='Bright Field');const wet=raining?.82:1;
 lights.forEach((l,i)=>{l.intensity=base[i][0]*(cave?.95:(1-dark*.55)*wet);l.color.copy(base[i][1]).lerp(warm,cave?0:dusk*.6).lerp(night,cave?0:dark*.8)});
 lamp.intensity=cave?.9:dark*.5;if(player)lamp.position.set(player.position.x,3,player.position.z+.6);
 const key=cave?'cave':dark>.45?'night':dusk>.4?'dusk':raining?'rain':'day';
@@ -2411,25 +2411,25 @@ for(const[u,v]of yearDots()){const ox=(right.x*u+up.x*v)*w,oy=(right.y*u+up.y*v)
 for(let i=0;i<5;i++)later(.9+i*.18,()=>{burstSphere(x+(Math.random()-.5)*9,y+(Math.random()-.5)*4,z+(Math.random()-.5)*9,45,6,[F.c[0],0xffffff,0xff5ac8,0x5affb0],.8,3,2);fwSound('crackle',far)})}}
 function launch(x,z,k){if(!FIRE[k]||rockets.length>24)return;const m=new T.Group(),a=fxMesh(G_SPH,0xffffff,1,false),b=fxMesh(G_SPH,FIRE[k].c[0],.55,true);a.scale.setScalar(.14);b.scale.setScalar(.36);m.add(a,b);m.position.set(x,1,z);scene.add(m);
 const trail=Ribbon(FIRE[k].c[1],.3,.3,{add:false,op:.85});trail.owner=m;RIBBONS.push(trail);
-rockets.push({m,trail,k,t:0,dur:.8+Math.random()*.2,h:(k==='fw4'?5.6:4.6)+Math.random()*1.8,x,z,dx:(Math.random()-.5)*2,dz:(Math.random()-.5)*2});fwHold=5;fwSound('launch',Math.hypot(x-target.x,z-target.z))}
+rockets.push({m,trail,k,t:0,dur:.8+Math.random()*.2,h:(k==='fw4'?5.6:4.6)+Math.random()*1.8,x,z,dx:(Math.random()-.5)*2,dz:(Math.random()-.5)*2});fwHold=20;fwSound('launch',Math.hypot(x-target.x,z-target.z))}
 function fwTick(dt){const now=performance.now()/1000;fwCool-=dt;
 for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.t+=dt;const k=Math.min(1,r.t/r.dur),e=1-(1-k)*(1-k),p=r.m.position;p.set(r.x+r.dx*e,1+r.h*e,r.z+r.dz*e);r.trail.push(p.x,p.y,p.z,now);
 for(let j=0;j<2;j++)FWS.emit(p.x,p.y,p.z,(Math.random()-.5)*1.4,-1-Math.random()*2,(Math.random()-.5)*1.4,.45,j?0xffe0a0:FIRE[r.k].c[1],3,1);
 if(k>=1){explode({x:p.x,y:p.y,z:p.z,k:r.k});scene.remove(r.m);r.m.traverse(o=>{if(o.material)o.material.dispose()});rockets.splice(i,1)}}
-fwHold-=dt;fwNight+=((fwHold>0?.62:0)-fwNight)*Math.min(1,dt*1.6);FWS.tick(dt);
+fwHold-=dt;fwNight+=((fwHold>0?1:0)-fwNight)*Math.min(1,dt*1.6);FWS.tick(dt);
 // the sky over the title screen and the night-time square have their own show
 if((fwShow-=dt)<=0){if(mode==='menu'){fwShow=1.4+Math.random()*1.6;launch(CX+(Math.random()-.5)*34,CZ+4+(Math.random()-.5)*34,'fw'+(1+Math.random()*3|0))}
-else if(mode==='game'&&player&&dayTime()>270&&dayTime()<360&&Math.hypot(player.position.x-PLAZA.x,player.position.z-PLAZA.z)<40){fwShow=2.5+Math.random()*2.5;launch(PLAZA.x+(Math.random()<.5?-1:1)*(7+Math.random()*6),PLAZA.z+(Math.random()-.5)*14,'fw'+(1+Math.random()*4|0))}else fwShow=1}}
+else if(mode==='game'&&player&&player.position.x<1500){fwShow=1.5+Math.random()*2;const p=player.position,near=Math.hypot(p.x-PLAZA.x,p.z-PLAZA.z)<40,c=near?PLAZA:p,side=Math.random()<.5?-1:1;launch(c.x+side*(7+Math.random()*8),c.z+(Math.random()-.5)*16,'fw'+(1+Math.random()*4|0))}else fwShow=1}}
 // ---- lighting my own ----
 const fwBar=document.createElement('div');fwBar.id='fwbar';document.getElementById('hud').append(fwBar);
 document.head.insertAdjacentHTML('beforeend',`<style>#fwbar{position:fixed;left:10px;bottom:124px;display:flex;gap:6px;align-items:center;pointer-events:auto}#fwbar button{min-width:0;width:46px;height:46px;border-radius:50%;padding:0;position:relative;font-size:15px!important;font-weight:700;border:3px solid var(--c);background:radial-gradient(circle,var(--c) 0 22%,#141c33 62%)}
 #fwbar button.sel{box-shadow:0 0 12px 3px var(--c)}#fwbar button[disabled]{opacity:.35}#fwbar span{font-size:12px;color:#fff;text-shadow:0 1px 3px #000}body.touch #fwbar{left:8px;bottom:auto;top:196px;flex-direction:column;align-items:flex-start;gap:5px}body.touch #fwbar button{width:38px;height:38px}body.touch #fwbar span{display:none}
 @media(orientation:landscape){body.touch #fwbar{left:auto;right:184px;bottom:14px;top:auto}}</style>`);
-function drawFw(){fwBar.innerHTML=Object.entries(FIRE).map(([id,f])=>`<button data-fw="${id}" style="--c:${f.css}" class="${fwPick===id?'sel':''}" title="${f.n}" ${bag[id]?'':'disabled'}>${bag[id]}</button>`).join('')+(TOUCH?'':`<span>${kn(binds.fire)}: fire<br>craft more: ${kn(binds.char)}</span>`)}
+function drawFw(){fwBar.innerHTML=Object.entries(FIRE).map(([id,f])=>`<button data-fw="${id}" style="--c:${f.css}" class="${fwPick===id?'sel':''}" title="${f.n}" >∞</button>`).join('')+(TOUCH?'':`<span>${kn(binds.fire)}: fire<br>unlimited</span>`)}
 fwBar.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('button');if(b&&!b.disabled){fwPick=b.dataset.fw;launchMine()}});
 function launchMine(){if(mode!=='game'||talking||!player||fwCool>0)return;if(player.position.x>1500){pop('Not underground!');return}
-const id=bag[fwPick]?fwPick:['fw4','fw3','fw2','fw1'].find(i=>bag[i]);if(!id){pop('No fireworks. Craft some in Character, Craft.');return}
-fwCool=.3;fwPick=id;bag[id]--;saveBag();const f=fwd(),x=+(player.position.x+f.x*1.2).toFixed(2),z=+(player.position.z+f.z*1.2).toFixed(2);
+const id=FIRE[fwPick]?fwPick:'fw4';
+fwCool=.3;fwPick=id;const f=fwd(),x=+(player.position.x+f.x*1.2).toFixed(2),z=+(player.position.z+f.z*1.2).toFixed(2);
 launch(x,z,id);changed({t:'fw',x,z,k:id});pop(FIRE[id].n+'!')}
 // a friend's firework (not more than a few a second)
 function friendFw(m){const now=performance.now();fwSeen=fwSeen.filter(t=>now-t<1000);if(fwSeen.length<12&&Object.hasOwn(FIRE,m.k)){fwSeen.push(now);launch(num(m.x,-3700,2300),num(m.z,-1300,1300),m.k)}}
