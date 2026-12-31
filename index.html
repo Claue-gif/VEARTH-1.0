@@ -148,7 +148,9 @@ for(let j=0;j<MH;j++){const z=(j*2+1-674)/.6-120;if(z<PZ0+14||z>PZ1)continue;for
 function field(x,z){const mx=(x*.6+2163)/2-.5,mz=((z+120)*.6+674)/2-.5,i=Math.floor(mx),j=Math.floor(mz);if(i<0||j<0||i>=MW-1||j>=MH-1)return 0;
 const fx=mx-i,fz=mz-j,k=j*MW+i;return(mask[k]*(1-fx)+mask[k+1]*fx)*(1-fz)+(mask[k+MW]*(1-fx)+mask[k+MW+1]*fx)*fz}
 // how "land" a spot is: over .5 you can stand on it
-function shore(x,z){return Math.hypot(x+670,z+768)<97?1:coast(x,z)}
+const OSLINE=[[-351,-678],[-359,-652],[-367,-626],[-383,-595],[-402,-575],[-425,-552],[-448,-544],[-471,-541],[-491,-549]],OSPOLY=[[-351,-678],[-359,-652],[-367,-626],[-383,-595],[-402,-575],[-425,-552],[-448,-544],[-471,-541],[-491,-549],[-503,-578],[-498,-622],[-480,-656],[-450,-672],[-412,-680],[-378,-694],[-355,-690]];
+function shore(x,z){if(x>-510&&x<-345&&z>-700&&z<-535&&inOS(x,z))return 1;return Math.hypot(x+670,z+768)<97?1:coast(x,z)}
+function inOS(x,z){let c=false;for(let i=0,j=OSPOLY.length-1;i<OSPOLY.length;j=i++){const[a,b]=OSPOLY[i],[e,f]=OSPOLY[j];if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}return c}
 function coast(x,z){const old=()=>field(x+Math.sin(z*.19)*1.3+Math.sin(z*.061+x*.047)*1.6,z+Math.sin(x*.17)*1.3+Math.sin(x*.053-z*.043)*1.6);
 if(x>PX0&&x<PX1&&z>PZ0&&z<PZ1){const v=Math.max(0,Math.min(1,.5+(coastAt(x,z)+Math.sin(x*.41+z*.23)*.45+Math.sin(z*.37-x*.19)*.4)/8));if(z<PZ0+24){const t=(z-PZ0)/24;return old()*(1-t)+v*t}return v}return old()}
 const land=(x,z)=>shore(x,z)>=.5;
@@ -1250,13 +1252,13 @@ const dry=(x,z,m)=>land(x,z)&&land(x+m,z)&&land(x-m,z)&&land(x,z+m)&&land(x,z-m)
 const DOCKS=[{n:"O'Hera Pier",bx:piers[0].x-6,bz:57.4,ang:-Math.PI/2}];
 function findDock(x,z,dir){let best=null;for(let a=0;a<48;a++){const an=a/48*Math.PI*2;if(dir!==undefined&&Math.cos(an-dir)<.7)continue;const ux=Math.sin(an),uz=Math.cos(an);
 for(let r=4;r<300;r+=1.5){if(!land(x+ux*r,z+uz*r)){if((!best||r<best.r)&&[4,8,12,16].every(k=>!land(x+ux*(r+k),z+uz*(r+k))&&!land(x+ux*(r+k)+uz*3,z+uz*(r+k)-ux*3)&&!land(x+ux*(r+k)-uz*3,z+uz*(r+k)+ux*3)))best={r,ux,uz,x:x+ux*(r-2),z:z+uz*(r-2)};break}}}return best}
-function makeDock(name,at,dir){const d=findDock(at[0],at[1],dir);if(!d||d.r>240)return;const pier={x:d.x,z:d.z,ux:d.ux,uz:d.uz,len:11};piers.push(pier);
+function makeDock(name,at,dir){const d=findDock(at[0],at[1],dir);if(!d||d.r>240)return;if(/^O.Stris/.test(name)&&DOCKS.some(q=>q.pier&&Math.hypot(q.pier.x-d.x,q.pier.z-d.z)<12))return;const pier={x:d.x,z:d.z,ux:d.ux,uz:d.uz,len:11};piers.push(pier);
 DOCKS.push({n:name,pier,bx:d.x+d.ux*12,bz:d.z+d.uz*12,ang:Math.atan2(d.ux,d.uz),from:at})}
 // which way some docks should face: 0 = south, PI/2 = east
 const DOCKDIR={'Darden Kingdom':-.7,'Vandora Kingdom':.35,'Sylvara Kingdom':.9,'Endlord Tower':.2,'Gates of Heaven':-.3,'Kia Optima':-1.7,"O'Heron":-1.55,'FrankFord Village':-1.6,"O'Striso":-1.6,"O'Strissa":3.14,"O'Hiro":1.6};
 for(const s of PLACES)if(!['portal','colosseum','ygg','tower','narrator','zeta','bfhub','hera','spire','circle','ruin','hills','farm','plots','watch','waystone'].includes(s.k))makeDock(s.n,s.p,DOCKDIR[s.n]);
 // the harbour towns have more than one pier
-for(const [n,...dirs] of[["O'Striso",-.95,-2.2],["O'Strissa",2.45,-2.45],["O'Heron",-.85,-2.3]])for(const d of dirs)makeDock(n,placeNamed(n).p,d);
+for(const [n,...dirs] of[["O'Striso",-.5,-.95,-2.2,-2.7,2.7],["O'Strissa",2.45,-2.45,2.0,-2.0],["O'Heron",-.85,-2.3]])for(const d of dirs)makeDock(n,placeNamed(n).p,d);
 // ---- roads ----
 const ROADS=[];const road=(...pts)=>{for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i];ROADS.push([a,b,c,d])}};
 const at=n=>placeNamed(n).p;
@@ -2426,7 +2428,7 @@ g.strokeStyle='#2c2a2e';g.lineWidth=.8;g.beginPath();g.moveTo(x-r,z);g.lineTo(..
 // towns, drawn
 const house=(x,z,w_,col)=>{g.fillStyle='#efe0bd';g.fillRect(x-w_/2,z-w_*.1,w_,w_*.6);g.fillStyle=col;g.beginPath();g.moveTo(x-w_*.62,z-w_*.05);g.lineTo(x,z-w_*.68);g.lineTo(x+w_*.62,z-w_*.05);g.closePath();g.fill();g.strokeStyle='#4a2c1a';g.lineWidth=w_*.08;g.stroke()};
 const KING={zeta:1,darden:1,vandora:1,sylvara:1,striso:1,strissa:1,heron:1,hiro:1,hera:1},ROOF={z:'#b84a3a',d:'#7a4b8f',v:'#3f7fa0',s:'#4a8f62',hr:'#b5452f',g:'#d3a13a'};
-for(const p of PLACES){const[x,z]=p.p;if(p.k==='waystone'||p.k==='farm'||!near(x,z,p.R+40))continue;if(Object.values(CROPS).some(c=>c[4]===p.n)&&art.city)continue;const R=p.R,col=ROOF[p.c]||'#b5563c';
+for(const p of PLACES){const[x,z]=p.p;if(p.k==='waystone'||p.k==='farm'||!near(x,z,p.R+40))continue;if(Object.values(CROPS).some(c=>c[4]===p.n)&&art.city)continue;const R=p.R,col=ROOF[p.c]||'#b5563c';if(p.n==="O'Striso"&&window.OS){OS.map(g,house);continue}
 if(KING[p.k]||p.k==='town'||p.k==='village'||p.k==='frankford'||p.k==='vineyard'||p.k==='port'){g.fillStyle='#e2c795';g.strokeStyle='#8b6a3e';g.lineWidth=1.2;g.beginPath();g.arc(x,z,R*.92,0,7);g.fill();if(KING[p.k]){g.lineWidth=3;g.strokeStyle='#77706a';g.stroke();for(let i=0;i<8;i++){const a=i/8*6.283+.39;g.fillStyle='#918a82';g.beginPath();g.arc(x+Math.cos(a)*R*.92,z+Math.sin(a)*R*.92,2.6,0,7);g.fill()}}
 let q=Math.round(Math.abs(x*31+z*17))%997+3;const rr=()=>(q=(q*75)%65537)/65537;const hs=Array.from({length:Math.min(46,Math.round(R*R/34))+4},()=>{const a=rr()*6.283,d=Math.sqrt(rr())*R*.74;return[x+Math.cos(a)*d,z+Math.sin(a)*d*.95]}).sort((a,b)=>a[1]-b[1]);for(const[a,b]of hs)if(!KING[p.k]||Math.hypot(a-x,b-z)>R*.26)house(a,b,5,col);
 if(KING[p.k]){g.fillStyle='#d9d2c4';g.fillRect(x-R*.2,z-R*.18,R*.4,R*.32);for(const u of[-.22,.22]){g.fillRect(x+R*u-R*.07,z-R*.36,R*.14,R*.46);house(x+R*u,z-R*.36,R*.16,col)}house(x,z-R*.16,R*.3,col)}}
@@ -2880,6 +2882,68 @@ for(const[x,z,w,d]of gold){oval(x,z,w*1.1,d*1.1,'rgba(222,196,92,.45)');oval(x,z
 for(const h of hills){oval(h.x+2,h.z+h.r*.2,h.r*1.15,h.r*.75,'#5f8438');oval(h.x,h.z-h.r*.08,h.r*.95,h.r*.62,'#a9b556');oval(h.x-h.r*.2,h.z-h.r*.25,h.r*.5,h.r*.28,'#cfce72')}};
 mapBase=null;tiles.clear();
 chunks.forEach((c,k)=>dropChunk(c,k));
+}
+</script>
+<script>
+// ===== O'Striso, walled along the new line, and both northern harbours =====
+{
+const S=PLACES.find(s=>s.n==="O'Striso"),N_=PLACES.find(s=>s.n==="O'Strissa"),[cx,cz]=S.p;
+const P=OSPOLY,LINE=OSLINE,inTown=(x,z)=>inPoly(x,z,P),lineDist=(x,z)=>{let d=1e9;for(let i=1;i<LINE.length;i++){const[a,b]=LINE[i-1],[c,e]=LINE[i],u=c-a,v=e-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));d=Math.min(d,Math.hypot(x-a-u*t,z-b-v*t))}return d};
+for(const t of trees)if(!t.gone&&(inTown(t.x,t.z)||lineDist(t.x,t.z)<5)){t.gone=true;t.back=0;removeSolid(t.solid);const a=chunkTrees.get(ckey(t.x,t.z));if(a)a.splice(a.indexOf(t),1)}
+for(const m of mobs)if(inTown(...m.home)){let k=30;while(inTown(m.home[0]+k,m.home[1]+k))k+=10;m.home=spot(m.home[0]+k+8,m.home[1]+k+8);[m.x,m.z]=m.home;m.g.position.set(m.x,0,m.z)}
+for(const d of deer)if(inTown(...d.home)){d.home=spot(d.home[0]+80,d.home[1]+80);d.g.position.set(d.home[0],0,d.home[1])}
+const FM=(()=>{for(let r=0;r<50;r+=3)for(let a=0;a<6.3;a+=.4){const x=cx-34+Math.cos(a)*r,z=cz+22+Math.sin(a)*r;if([-10,0,10].every(u=>[-8,0,8].every(v=>dry(x+u,z+v,2)&&inTown(x+u,z+v)&&!nearRoad(x+u,z+v,2.5)&&!hit(x+u,z+v,.5)))&&lineDist(x,z)>13)return[x,z]}return[cx-20,cz+20]})();
+const inFM=(x,z)=>Math.abs(x-FM[0])<13&&Math.abs(z-FM[1])<11;
+const fish=(x,y,z,col,ry)=>{ball(.26,col,x,y,z).scale.set(1.7,.55,.8);const t=sc(.18,.3,col,x-.55,y,z,3);t.rotation.z=-Math.PI/2};
+function fishMarket(x,z){sb(24,.1,20,0xb9ab8c,x,.06,z);
+[-7.5,-2.5,2.5,7.5].forEach((u,i)=>[-5,4].forEach((v,j)=>{const a=x+u,b=z+v,col=[0x2f5daa,0xc0392b,0x2f8d78,0xd98a2f][(i+j)%4];
+sb(3.6,.9,1.6,0x8a5a2f,a,.45,b);sb(3.8,.12,1.8,0xe8e0cc,a,.95,b);for(const p of[-1.7,1.7])for(const q of[-.9,.9])sb(.16,2.6,.16,0x6b4527,a+p,1.3,b+q);
+for(let k=0;k<6;k++)sb(.68,.14,2.6,k%2?0xf6f1e2:col,a-1.7+k*.68,2.7,b);
+for(let k=0;k<5;k++)fish(a-1.2+k*.62,1.12,b+(k%2?.35:-.3),[0x9fb4c4,0xe08a6a,0x7fa8b8][k%3]);solid(a,b,3.8,1.9)}));
+for(const[u,v]of[[-10.5,-8],[10.5,-8],[-10.5,8],[10.5,8]]){cyl(.55,.48,1.2,0x8a5a2f,x+u,.6,z+v,8);fish(x+u,1.35,z+v,0x9fb4c4);solid(x+u,z+v,1.1,1.1)}
+for(const u of[-6,6]){sb(.2,3,.2,0x6b4527,x+u-2,1.5,z+9);sb(.2,3,.2,0x6b4527,x+u+2,1.5,z+9);sb(4,.1,.1,0x6b4527,x+u,2.9,z+9);for(let k=0;k<5;k++){const f=sc(.2,.7,0x9fb4c4,x+u-1.6+k*.8,2.3,z+9,5);f.rotation.z=Math.PI}}
+boardSign('Fish Market',x,z+10.5)}
+function harbour(s){for(const d of DOCKS){if(d.n!==s.n||!d.pier)continue;const p=d.pier,ux=p.ux,uz=p.uz,ry=Math.atan2(ux,uz),at_=(r,q)=>[p.x+ux*r+uz*q,p.z+uz*r-ux*q],box_=(w,h,dp,c,r,q,y)=>{const[x,z]=at_(r,q);sb(w,h,dp,c,x,y,z,ry)};
+for(let r=-6;r<=-1;r+=1)box_(13,.14,.9,(r&1)?0xa9763f:0x8a6337,r,0,.09);
+for(let r=0;r<=p.len;r+=3)for(const q of[-1.8,1.8]){box_(.35,1.5,.35,0x4a3524,r,q,.35);box_(.45,.2,.45,0x2c2c34,r,q,1.15)}
+for(const q of[-6,6]){const[x,z]=at_(-3,q);if(dry(x,z,.5)){sb(.16,2.6,.16,0x3a3a42,x,1.3,z);sb(.4,.4,.4,0xffe28a,x,2.75,z).material=glow;solid(x,z,.3,.3)}}
+{const[x,z]=at_(-4,-4.5);if(dry(x,z,.5)){sb(.5,5,.5,0x6b4527,x,2.5,z);box_(.3,.3,4.4,0x8a6337,-2.2,-4.5,4.9);const[a,b]=at_(-.4,-4.5);sb(.06,2,.06,0x3a3a42,a,3.9,b);sb(1,1,1,0xa9763f,a,2.4,b);solid(x,z,.7,.7)}}
+for(const[r,q,k]of[[-5,3.6,0],[-5,4.9,1],[-3.8,4.4,0],[-2,5.2,1],[-5.4,1.8,1]]){const[x,z]=at_(r,q);if(!dry(x,z,.5))continue;if(k){cyl(.42,.38,1,0x8a5a2f,x,.5,z,8);cyl(.46,.46,.08,0x55565f,x,.75,z,8)}else sb(.9,.9,.9,0xa9763f,x,.45,z,r);solid(x,z,.9,.9)}
+const[bx,bz]=at_(p.len*.6,-5);if(!land(bx,bz)){const g=makeBoat((Math.abs(p.x|0))%2);g.position.set(bx,-.55,bz);g.rotation.y=d.ang;still.add(g)}}}
+function tallHouse(x,z,face,w,d,h,wall,roof){house(x,z,face,w,d,h,wall,roof);const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;still.add(g);
+for(let y=3.4;y<h-.5;y+=1.6){box(w+.12,.14,d+.12,0x8a6a4a,0,y-.55,0,g);for(const k of[-.3,0,.3])box(.5,.62,.08,0xffe28a,k*w,y,d/2+.05,g).material=glow}
+box(w*.5,.16,.55,0x6b4527,0,2.75,d/2+.28,g)}
+function wall(){const h=5,stone=0xc4bcae,cap=0x8a2f4f,open=(x,z)=>dry(x,z,.6)&&!nearRoad(x,z,4.4);
+for(let i=1;i<LINE.length;i++){const[a,b]=LINE[i-1],[c,e]=LINE[i],L=Math.hypot(c-a,e-b),n=Math.ceil(L/2.2),ry=Math.atan2(c-a,e-b);let was=null;
+for(let k=0;k<n;k++){const t=(k+.5)/n,x=a+(c-a)*t,z=b+(e-b)*t,o=open(x,z);if(o){sb(1.5,h,L/n+.1,stone,x,h/2,z,ry);if(k%2===0)sb(1.8,.7,L/n*.55,stone,x,h+.35,z,ry);solid(x,z,2.3,2.3)}
+if(was!==null&&was!==o&&dry(x,z,.6)){const u=o?x:x-(c-a)/n,v=o?z:z-(e-b)/n;cyl(1.6,1.9,h+3,stone,u,(h+3)/2,v,8);sc(2.3,3,cap,u,h+4.4,v,8);sb(.6,.9,.6,0xffe28a,u,h+1.8,v).material=glow;solid(u,v,3,3)}was=o}
+if(open(a,b)){cyl(1.8,2.1,h+2.4,stone,a,(h+2.4)/2,b,8);sc(2.5,3.2,cap,a,h+4,b,8);flag(a,b,h+7,0x2f5daa);solid(a,b,3.4,3.4)}}}
+const base=BUILD.striso;
+BUILD.striso=(s)=>{const[x0,x1,z0,z1]=boxOf(P),R=Math.max(cx-x0,x1-cx,cz-z0,z1-cz)+4;
+ground(cx,cz,R,(g,r)=>{g.beginPath();P.forEach(([x,z])=>g.lineTo(x-cx,z-cz));g.closePath();g.fillStyle='#cdbb98';g.fill();g.save();g.clip();
+for(let i=0;i<R*R;i++){g.fillStyle=i%2?'#00000014':'#ffffff2a';g.fillRect(r()*2*R-R,r()*2*R-R,.5+r()*.9,.4+r()*.6)}
+for(let i=0;i<50;i++){g.fillStyle='#86a94f';g.beginPath();g.ellipse(r()*2*R-R,r()*2*R-R,1.2+r()*2,1+r()*1.6,0,0,7);g.fill()}
+g.lineCap=g.lineJoin='round';g.strokeStyle='#e9dcc0';g.lineWidth=6;for(const d of DOCKS)if(d.n===s.n&&d.pier){g.beginPath();g.moveTo(0,0);g.lineTo(d.pier.x-cx,d.pier.z-cz);g.stroke()}
+g.fillStyle='#efe3c8';g.beginPath();g.arc(0,0,13,0,7);g.fill();g.strokeStyle='#b7a27a';g.lineWidth=.5;for(const q of[12,9,6,3]){g.beginPath();g.arc(0,0,q,0,7);g.stroke()}g.restore()},.045);
+wall();fishMarket(...FM);
+// the old heart of the town: bell tower, pavilions and parade flags
+{const z=cz-7;cyl(2,2.3,14,0xe8e0cc,cx,7,z,10);cyl(2.6,2.6,.5,0xd9c9b0,cx,14.2,z,10);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])sb(.35,2.6,.35,0xe8e0cc,cx+a*1.3,15.7,z+b*1.3);sc(.9,1.2,0xe8c14a,cx,15.6,z,12);sc(2.8,3.6,0x8a2f4f,cx,18.8,z,8);ball(.25,0xffd94a,cx,20.8,z);
+for(const y of[2.5,5,7.5,10,12.5])sb(.5,.9,.1,0xffe28a,cx,y,z+2.18).material=glow;solid(cx,z,4.4,4.4);boardSign('Parade Bell',cx+4.2,z+2.6)}
+for(let x=-30;x<=30;x+=7.5)for(const q of[-4.6,4.6]){if(Math.abs(x)<5||!dry(cx+x,cz+q,.5)||hit(cx+x,cz+q,.3)||inFM(cx+x,cz+q))continue;flag(cx+x,cz+q,4.2,x%2?0x2f5daa:0x8a2f4f);solid(cx+x,cz+q,.3,.3)}
+harbour(s);
+const walls=[0xfff0d8,0xf6e2c0,0xeef2f8,0xf7d9c4,0xe4ecd8],roofs=[0x2f5daa,0x8a2f4f,0xc9992f,0x3f7ea8,0xb5533c];
+for(let z=z0+4;z<z1;z+=8.6)for(let x=x0+4;x<x1;x+=8.6){const d=Math.hypot(x-cx,z-cz);if(d<15||Math.abs(z-cz)<7||inFM(x,z)||!inTown(x,z)||lineDist(x,z)<6||!dry(x,z,3.5)||nearRoad(x,z,4)||hit(x,z,3)||nearPier(x,z,7)||FOLK.some(f=>Math.hypot(f.g.position.x-x,f.g.position.z-z)<4))continue;
+const face=Math.abs(x-cx)<Math.abs(z-cz)?(z>cz?Math.PI:0):(x>cx?-Math.PI/2:Math.PI/2);tallHouse(x,z,face,4.6+dr()*.8,3.8+dr()*.6,4.2+dr()*2.6,pick(walls),pick(roofs))}
+streetLife(cx,cz,58);shipsAt(s.n)};
+const strissa0=BUILD.strissa;
+BUILD.strissa=(s,x,z,st)=>{const h0=house;house=(a,b,f,w,d,h,wl,rf,so)=>{if(h<4){house=h0;tallHouse(a,b,f,w,d,h+1.7,wl,rf);house=hh}else h0(a,b,f,w,d,h,wl,rf,so)};const hh=house;try{strissa0(s,x,z,st)}finally{house=h0}harbour(s)};
+folk('scholar',FM[0],FM[1]+7,{name:'Fishmonger',talk:['Fresh from the boats this morning!','Stand by the stalls and buy a grilled fish. It heals you right up.']});
+ACTS.fish=()=>{if(!pay(.02))return;hp=maxHP();sp=maxSP();sfx('chime');saveBag();hud();pop('Grilled fish: health and stamina restored')};
+const use0=brightUse;brightUse=()=>{const p=player.position;if(!jail&&Math.abs(p.x-FM[0])<11&&Math.abs(p.z-FM[1])<9)return['buy fish',()=>panel(`<b>O'Striso fish market</b><br><small>You have ${money(bag.hr,'hr')}.</small><button data-act="fish" ${wealth()+1e-9<.02?'disabled':''}>Grilled fish: 20 HR</button>`)];return use0()};
+window.OS={FM,map:(g,icon)=>{g.fillStyle='#e2c795';g.beginPath();P.forEach(([x,z])=>g.lineTo(x,z));g.fill();
+for(let x=cx-70;x<cx+75;x+=14)for(let z=cz-80;z<cz+65;z+=14)if(inTown(x,z)&&lineDist(x,z)>7&&inTown(x-5,z)&&inTown(x+5,z))icon(x,z,7,'#b5563c');
+g.fillStyle='#7fa8c4';g.fillRect(FM[0]-10,FM[1]-7,20,14);for(let i=0;i<8;i++){g.fillStyle=i%2?'#c0392b':'#2f5daa';g.fillRect(FM[0]-9+(i%4)*5,FM[1]-5+(i>3?6:0),4,3)}
+g.strokeStyle='#77706a';g.lineWidth=4;g.beginPath();LINE.forEach(([x,z])=>g.lineTo(x,z));g.stroke();for(const[x,z]of LINE){g.fillStyle='#918a82';g.beginPath();g.arc(x,z,3.4,0,7);g.fill()}}};
 }
 </script>
 </body></html>
