@@ -1310,7 +1310,7 @@ const CH=64,chunkTrees=new Map(),chunkRocks=new Map(),ckey=(x,z)=>Math.floor(x/C
 const into=(map,x,z,v)=>{const k=ckey(x,z);if(!map.has(k))map.set(k,[]);map.get(k).push(v)};
 const rockList=[];
 for(const [kind,p] of RANGES){const [a,b,c,d]=boxOf(p);for(let z=c;z<d;z+=12.5)for(let x=a;x<b;x+=12.5){const px=x+wr()*7-3.5,pz=z+wr()*7-3.5,r=7+wr()*4.5,h=13+wr()*17;
-if(!inPoly(px,pz,p)||inOld(px,pz)||!dry(px,pz,4)||nearRoad(px,pz,r+2.2)||nearPlace(px,pz,r+1)||nearPier(px,pz,r)||Math.hypot(px-HILL[0],pz-HILL[1])<r+17)continue;const rock={x:px,z:pz,r,h,kind};rockList.push(rock);into(chunkRocks,px,pz,rock);solid(px,pz,r*1.3,r*1.3)}}
+if(!inPoly(px,pz,p)||inOld(px,pz)||!dry(px,pz,4)||nearRoad(px,pz,r+2.2)||nearPlace(px,pz,r+1)||nearPier(px,pz,r)||Math.hypot(px-HILL[0],pz-HILL[1])<r+17)continue;const rock={x:px,z:pz,r,h,kind};rockList.push(rock);into(chunkRocks,px,pz,rock);rock.s=solid(px,pz,r*1.3,r*1.3)}}
 // the Endlord crater: a ring of black rocks with a gap to the south-east
 for(let a=0;a<6.28;a+=.085){if(a>.5&&a<1.3)continue;const x=CRATER.c[0]+Math.cos(a)*CRATER.rx*(1+wr()*.06),z=CRATER.c[1]+Math.sin(a)*CRATER.rz*(1+wr()*.08),r=3+wr()*2,h=4+wr()*6;
 if(!dry(x,z,2)||nearRoad(x,z,r+2))continue;const rock={x,z,r,h,kind:'black'};rockList.push(rock);into(chunkRocks,x,z,rock);solid(x,z,r*1.2,r*1.2)}
@@ -1394,7 +1394,7 @@ c.set(!low&&t>line+(rn()-.5)*.17?cap:t<.2+(rn()-.5)*.14?foot:Math.sin(side*3+ph)
 for(let j=0;j<6;j++)for(let i=0;i<A;i++){const n=(i+1)%A;tri(pt[j][i],pt[j+1][i],pt[j][n]);if(j<5)tri(pt[j][n],pt[j+1][i],pt[j+1][n])}};
 cone1(0,0,1,1,false);for(let i=0;i<3;i++){const a=rn()*6.28;cone1(Math.cos(a)*.58,Math.sin(a)*.58,.5+rn()*.18,.34+rn()*.28,i>0)}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return g}
-const PEAKS={slate:[0x537344,0x818894,0x5d646f,0xe4e7ea,.6],grey:[0x5f7d45,0x8d918c,0x666b70,0xaeb3ae,.7],dark:[0x34503a,0x57624c,0x3d473a,0xb9c4b0,.74],olive:[0x74893f,0x989a63,0x73754a,0xe4e2bc,.72],snow:[0x6f8490,0x97a2b0,0x6f7a89,0xfbfdff,.45],black:[0x221d27,0x3a3242,0x231e2b,0x7a44a0,.8]};
+const PEAKS={peak:[0x33472f,0x3b414c,0x23272f,0xb9c2cc,.8],peaksnow:[0x33472f,0x444b58,0x272c36,0xf4f8fc,.56],slate:[0x537344,0x818894,0x5d646f,0xe4e7ea,.6],grey:[0x5f7d45,0x8d918c,0x666b70,0xaeb3ae,.7],dark:[0x34503a,0x57624c,0x3d473a,0xb9c4b0,.74],olive:[0x74893f,0x989a63,0x73754a,0xe4e2bc,.72],snow:[0x6f8490,0x97a2b0,0x6f7a89,0xfbfdff,.45],black:[0x221d27,0x3a3242,0x231e2b,0x7a44a0,.8]};
 const ROCKGEO={};for(const k in PEAKS)for(let i=0;i<3;i++)ROCKGEO[k+i]=peakGeo(31+i*977+k.length*53,...PEAKS[k]);
 const DECO={tuft:paint([[c7,0x5e9c3f,0,.2,0,.1,.45,.1],[c7,0x74ad48,.16,.16,.06,.08,.36,.08],[c7,0x67a040,-.14,.15,-.08,.08,.34,.08]]),
 rock:paint([[ic,0x8d9298,0,.18,0,.4,.28,.36],[ic,0xa7adb3,.35,.1,.2,.22,.18,.22]]),
@@ -2388,6 +2388,7 @@ for(const p of SNOWVALLEY)poly(p,'#eef3f8cc');
 L.globalCompositeOperation='source-over';
 g.setTransform(1,0,0,1,0,0);g.drawImage(land_,0,0);W(g);
 // farms
+if(window.NB&&NB.map)NB.map(g);
 const patch=(a,b,c,d,n)=>{const k=Math.abs(Math.round(a*3+b*7)+n)%5;g.fillStyle='#6b7f3a';g.fillRect(a,b,c,d);g.fillStyle=['#e1c064','#cfa552','#ecd27d','#b98a52','#a7b95a'][k];g.fillRect(a+.8,b+.8,c-1.6,d-1.6);if(s>1){g.fillStyle='#00000026';for(let q=b+2.4;q<b+d-1.4;q+=2.2)g.fillRect(a+1.4,q,c-2.8,.55)}};
 for(const[a,b,e,f]of FIELDS){if(!near((a+e)/2,(b+f)/2,(e-a)))continue;const nx=Math.max(1,Math.round((e-a)/17)),nz=Math.max(1,Math.round((f-b)/13)),u=(e-a)/nx,v=(f-b)/nz;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)patch(a+i*u,b+j*v,u,v,i*3+j*5)}
 for(const p of PLACES)if(p.k==='farm'&&near(...p.p,p.R+20)){const[cx,cz]=p.p,u=p.R*.46,v=p.R*.34;for(let j=-2;j<2;j++)for(let i=-2;i<2;i++){const a=(i+.5)*u+(j&1?1.4:-1.4),b=(j+.5)*v;if(Math.hypot(a*.8,b)>p.R*.82||Math.abs(a)<u*.75&&Math.abs(b)<v*.75)continue;patch(cx+a-u/2+1,cz+b-v/2+1,u-2,v-2,i+j*3+16)}}
@@ -2684,7 +2685,7 @@ const RIDGE=[[470,82],[462,140],[440,190],[405,250],[382,320],[370,395],[367,495
 const ridgeOk=(x,z,m)=>dry(x,z,2)&&!nearRoad(x,z,m)&&!nearPlace(x,z,m*.6);
 let ridgeSeed=77;const rr=()=>(ridgeSeed=(ridgeSeed*16807)%2147483647)/2147483647;
 RIDGE.slice(1).forEach(([bx,bz],i)=>{const[ax,az]=RIDGE[i],l=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/l,nz=(bx-ax)/l;
-for(let d=0;d<l;d+=8)for(const side of[-9,0,9]){const x=ax+(bx-ax)*d/l+nx*(side+rr()*4-2),z=az+(bz-az)*d/l+nz*(side+rr()*4-2),r=6+rr()*3;if(!ridgeOk(x,z,r+1.5))continue;const rock={x,z,r,h:(side?11:19)+rr()*9,kind:rr()<.25?'snow':'slate'};rockList.push(rock);into(chunkRocks,x,z,rock);solid(x,z,r*1.3,r*1.3)}});
+for(let d=0;d<l;d+=8)for(const side of[-9,0,9]){const x=ax+(bx-ax)*d/l+nx*(side+rr()*4-2),z=az+(bz-az)*d/l+nz*(side+rr()*4-2),r=6+rr()*3;if(!ridgeOk(x,z,r+1.5))continue;const rock={x,z,r,h:(side?11:19)+rr()*9,kind:rr()<.25?'snow':'slate'};rockList.push(rock);into(chunkRocks,x,z,rock);rock.s=solid(x,z,r*1.3,r*1.3)}});
 chunks.forEach((c,k)=>dropChunk(c,k));
 const wildPoint=()=>BF(90+rr()*780,90+rr()*620);
 const greens={bush:[],tuft:[],flower:[],rock:[]};
@@ -2706,5 +2707,82 @@ nearest=()=>{const p=player.position;
 if(p.x>1500&&wayBack){const exit=portals.find(o=>o.level===wayBack.level&&o.ch===(wayBack.level?'U':'E'));if(Math.hypot(p.x-exit.x,p.z-exit.z)<2)return['return to '+wayBack.name,()=>{p.set(wayBack.x,0,wayBack.z+1.8);wayBack=null}]}
 const d=doors.find(d=>Math.hypot(p.x-d.x,p.z-d.z)<2.8);if(d)return['enter '+d.name,()=>{const to=portals.find(o=>o.level===d.level&&o.ch===(d.level?'U':'E'));wayBack=d;p.set(to.x,0,to.z);sfx('power')}];
 return nearest1()};
+</script>
+<script>
+// ===== North Bright Field, traced from the painted continent map =====
+{
+// picture pixel -> world, bent to fit the towns that are already in the game
+const A=[[[350,135],BF(355,122)],[[122,222],BF(85,235)],[[715,215],BF(790,230)],[[465,65],BF(492,52)],[[390,635],[-188,-196]],[[692,705],[128,-115]],[[563,700],[0,-120]],[[810,440],BF(893,393)]];
+const U=r=>r?r*r*Math.log(r):0,n=A.length,solve=axis=>{const m=A.map(([p,w])=>[...A.map(([q])=>U(Math.hypot(p[0]-q[0],p[1]-q[1])/100)),1,p[0]/100,p[1]/100,w[axis]]);
+for(let k=0;k<3;k++)m.push([...A.map(([p])=>k?p[k-1]/100:1),0,0,0,0]);
+const N=n+3;for(let c=0;c<N;c++){let b=c;for(let r=c+1;r<N;r++)if(Math.abs(m[r][c])>Math.abs(m[b][c]))b=r;[m[c],m[b]]=[m[b],m[c]];for(let r=0;r<N;r++)if(r!==c){const f=m[r][c]/m[c][c];for(let j=c;j<=N;j++)m[r][j]-=f*m[c][j]}}
+return m.map((r,i)=>r[N]/r[i])};
+const sx=solve(0),sz=solve(1),W=(px,py)=>[sx,sz].map(s=>A.reduce((t,[q],i)=>t+s[i]*U(Math.hypot(px-q[0],py-q[1])/100),s[n]+s[n+1]*px/100+s[n+2]*py/100));
+const poly=s=>s.split(' ').map(v=>W(...v.split(',').map(Number)));
+const range=poly('448,148 480,170 455,230 425,295 405,355 425,430 458,495 448,545 405,588 345,568 322,490 318,390 338,295 370,225 408,175');
+const pines=poly('125,205 230,165 330,155 410,160 375,220 340,295 322,390 325,480 295,510 235,450 190,390 165,330 125,270');
+let seed=4121;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const north=z=>z<-250;
+// keep clear of anything the player needs to reach
+const keep=[...mobs.map(m=>m.home),...doors.map(d=>[d.x,d.z]),...portals.map(p=>[p.x,p.z]),...nodeSpots.map(o=>[o.x,o.z]),...FOLK.map(f=>[f.g.position.x,f.g.position.z])];
+const busy_=(x,z,m)=>keep.some(([a,b])=>Math.abs(a-x)<m&&Math.abs(b-z)<m);
+const open=(x,z,r)=>north(z)&&dry(x,z,3)&&!nearRoad(x,z,r+2.4)&&!nearPlace(x,z,r+2)&&!nearPier(x,z,r)&&!busy_(x,z,r+3)&&riverDist(x,z)>r+2&&Math.hypot(x-HILL[0],z-HILL[1])>r+17;
+function fell(t){t.gone=true;t.back=0;removeSolid(t.solid);const a=chunkTrees.get(ckey(t.x,t.z));if(a)a.splice(a.indexOf(t),1)}
+// --- take away the old scattered rocks up north, then raise one great wall of peaks ---
+for(let i=rockList.length-1;i>=0;i--){const o=rockList[i];if(!north(o.z)||o.x<-330||o.x>240||o.h>60||o.kind==='black')continue;
+rockList.splice(i,1);const a=chunkRocks.get(ckey(o.x,o.z));if(a)a.splice(a.indexOf(o),1);if(o.s)removeSolid(o.s)}
+const [x0,x1,z0,z1]=boxOf(range);
+for(let z=z0;z<z1;z+=10.5)for(let x=x0;x<x1;x+=10.5){const px=x+R()*6-3,pz=z+R()*6-3;if(!inPoly(px,pz,range))continue;
+const up=(pz-z0)/(z1-z0),r=8+R()*4,h0=24+R()*20+(up<.5?8:0),h=nearRoad(px,pz,r+13)?h0*.45:h0;if(!open(px,pz,r*.75))continue;
+const rock={x:px,z:pz,r,h,kind:up<.42?'peaksnow':'peak'};rockList.push(rock);into(chunkRocks,px,pz,rock);solid(px,pz,r*1.25,r*1.25);
+let t;while((t=treeNear(px,pz,r*.9)))fell(t)}
+// --- woods ---
+const grow=(x,z,k)=>{if(north(z)&&treeOk(x,z)&&!busy_(x,z,2.5)&&!treeNear(x,z,3.2))plant(x,z,k)};
+{const[a,b,c,d]=boxOf(pines);for(let z=c;z<d;z+=5.2)for(let x=a;x<b;x+=5.2){const px=x+R()*3.6-1.8,pz=z+R()*3.6-1.8;if(inPoly(px,pz,pines))grow(px,pz,'pine')}}
+for(const[px,py,rx,ry]of[[628,160,48,30],[678,185,26,20],[462,285,30,40],[470,230,24,28],[865,385,52,42],[825,520,60,48],[765,565,45,30],[490,575,48,32],[655,575,30,22],[440,615,35,18],[600,120,24,18]]){
+const c=W(px,py),e=W(px+rx,py),f=W(px,py+ry),w=Math.hypot(e[0]-c[0],e[1]-c[1]),d=Math.hypot(f[0]-c[0],f[1]-c[1]);
+for(let z=-d;z<d;z+=5.4)for(let x=-w;x<w;x+=5.4)if((x/w)**2+(z/d)**2<1-R()*.3)grow(c[0]+x+R()*3-1.5,c[1]+z+R()*3-1.5,'round')}
+// --- rolling hills ---
+const hills=[];
+for(const[px,py,s]of[[568,243,22],[615,230,26],[652,247,17],[505,412,19],[548,402,24],[598,420,20],[668,468,14],[640,478,10],[520,125,11],[742,330,13]]){const[cx,cz]=W(px,py);
+for(let k=0;k<30;k++){const x=cx+(k?R()*30-15:0),z=cz+(k?R()*30-15:0),r=s*.82*(1-k*.015);if(!open(x,z,r*.8))continue;hills.push({x,z,r});solid(x,z,r*1.1,r*1.1);let t;while((t=treeNear(x,z,r)))fell(t);break}}
+const hillGeo=(()=>{const g=new T.SphereGeometry(1,28,10,0,6.2832,0,Math.PI/2),p=g.attributes.position,col=[],c=new T.Color(),hi=new T.Color(0xc9c862),lo=new T.Color(0x6f9e45);
+for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);c.copy(lo).lerp(hi,Math.min(1,y*y*1.15)).multiplyScalar(.93+Math.sin(x*9+z*7)*.07);col.push(c.r,c.g,c.b)}
+g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g})();
+const hm=new T.MeshToonMaterial({vertexColors:true,gradientMap:worldRamp});
+for(const h of hills){const m=new T.Mesh(hillGeo,hm);m.position.set(h.x,-.3,h.z);m.scale.set(h.r,h.r*.42,h.r*.78);m.receiveShadow=true;scene.add(m)}
+{const list={tuft:[],flower:[],rock:[]};for(const h of hills)for(let i=0;i<h.r*9;i++){const a=R()*6.283,m=Math.sqrt(R())*.97,x=h.x+Math.cos(a)*h.r*m,z=h.z+Math.sin(a)*h.r*.78*m;list[i%17===0?'rock':i%5===0?'flower':'tuft'].push([x,h.r*.42*Math.sqrt(1-m*m)-.38,z,.7+R()*.7])}
+for(const k in list){const im=new T.InstancedMesh(DECO[k],vIn,list[k].length);im.frustumCulled=false;list[k].forEach(([x,y,z,s],i)=>{wo.position.set(x,y,z);wo.rotation.set(0,s*9,0);wo.scale.setScalar(s);wo.updateMatrix();im.setMatrixAt(i,wo.matrix)});scene.add(im)}}
+const onHill=(x,z,m=0)=>hills.some(h=>Math.hypot(x-h.x,z-h.z)<h.r+m);
+// --- standing stones ---
+{const[cx,cz]=W(700,405),sm=new T.MeshToonMaterial({color:0x8d8a99,gradientMap:worldRamp});
+window.NB={hills,stones:[cx,cz]};
+[[0,0,7],[-9,3,5],[8,-4,5.5],[-4,-9,4.5],[10,7,4],[-11,-6,3.6],[3,10,4.2]].forEach(([a,b,h])=>{const x=cx+a*1.4,z=cz+b*1.4;if(!open(x,z,1.5))return;const m=new T.Mesh(new T.CylinderGeometry(.55,1.25,h,6),sm);m.position.set(x,h/2-.2,z);m.rotation.set(R()*.14-.07,R()*3,R()*.14-.07);m.castShadow=true;scene.add(m);solid(x,z,2,2)})}
+// --- golden meadows, flowers and grass, painted and planted like the south ---
+const gold=[[530,292,34,18],[500,305,30,16],[560,340,70,35],[690,300,55,30],[760,400,45,40],[610,455,60,30],[500,470,35,25],[720,245,30,18],[540,180,40,25],[660,360,40,25]].map(([px,py,rx,ry])=>{const c=W(px,py),e=W(px+rx,py),f=W(px,py+ry);return[c[0],c[1],Math.hypot(e[0]-c[0],e[1]-c[1]),Math.hypot(f[0]-c[0],f[1]-c[1])]});
+const paint0=paintChunk,home=(x,z)=>x>-340&&x<300&&z>-640&&z<-250&&regionAt(x,z)==='Bright Field';
+paintChunk=(cx,cz,N)=>{const c=paint0(cx,cz,N);if(cz>-240||cz<-704||cx>300||cx+CH<-340)return c;const g=c.getContext('2d'),k=N/CH;g.save();g.setTransform(k,0,0,k,-cx*k,-cz*k);g.globalCompositeOperation='source-atop';
+let q=(Math.abs(cx*73+cz*179)%99991)+1;const r=()=>(q=(q*48271)%2147483647)/2147483647;
+const soft=(x,z,w,d,rgb,a)=>{g.save();g.translate(x,z);g.scale(w,d);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(.6,`rgba(${rgb},${a*.75})`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore()};
+for(let i=0;i<22;i++){const x=cx+r()*CH,z=cz+r()*CH;if(home(x,z)&&!nearRoad(x,z,7))soft(x,z,6+r()*12,4+r()*8,i%3?'150,196,84':'96,140,56',.45)}
+for(const[x,z,w,d]of gold){if(x+w*1.3<cx||x-w*1.3>cx+CH||z+d*1.3<cz||z-d*1.3>cz+CH)continue;soft(x,z,w*1.3,d*1.3,'214,190,86',.8);
+let s=Math.abs(Math.round(x*31+z))+7;const t=()=>(s=(s*16807)%2147483647)/2147483647;g.lineWidth=.22;g.lineCap='round';
+for(let i=0;i<w*d*.8;i++){const a=t()*6.28,m=Math.sqrt(t()),px=x+Math.cos(a)*w*m,pz=z+Math.sin(a)*d*m;if(px<cx-2||px>cx+CH+2||pz<cz-2||pz>cz+CH+2||nearRoad(px,pz,3.2)||!home(px,pz))continue;g.strokeStyle=i%3?'#b59a3e':'#f0db7c';g.beginPath();g.moveTo(px-.35,pz-.8);g.lineTo(px,pz);g.lineTo(px+.05,pz-1.05);g.moveTo(px,pz);g.lineTo(px+.4,pz-.75);g.stroke()}}
+g.lineWidth=.24;g.lineCap='round';
+for(let i=0;i<420;i++){const x=cx+r()*CH,z=cz+r()*CH;if(!home(x,z)||nearRoad(x,z,3.2))continue;g.strokeStyle=i%4?'#4f7f30':'#b4d670';g.beginPath();g.moveTo(x-.45,z-.7);g.lineTo(x,z);g.lineTo(x+.45,z-.75);g.stroke()}
+g.restore();return c};
+const extra={bush:[],tuft:[],flower:[],rock:[]},[cx0,cz0]=W(620,330);
+for(let i=0;i<700;i++){const x=cx0+R()*440-220,z=cz0+R()*330-165;if(!home(x,z)||onHill(x,z,2)||inPoly(x,z,range))continue;const k=['tuft','tuft','flower','flower','bush','rock'][i%6];
+for(let j=0;j<5;j++){const px=x+R()*7-3.5,pz=z+R()*7-3.5;if(dry(px,pz,1)&&!nearRoad(px,pz,2.8)&&!hit(px,pz,.3))extra[k].push([px,pz,.8+R()*.8])}}
+for(const k in extra){const m=new T.InstancedMesh(DECO[k],vIn,extra[k].length);m.frustumCulled=false;extra[k].forEach(([x,z,s],i)=>{wo.position.set(x,0,z);wo.rotation.set(0,s*9,0);wo.scale.setScalar(s);wo.updateMatrix();m.setMatrixAt(i,wo.matrix)});scene.add(m)}
+// the same hills and golden patches on the maps
+{const g=worldBase.getContext('2d'),oval=(x,z,w,d,col)=>{const[a,b]=toCell(x,z),[e,f]=toCell(x+w,z+d);g.fillStyle=col;g.beginPath();g.ellipse(a,b,e-a,f-b,0,0,7);g.fill()};
+for(const[x,z,w,d]of gold)oval(x,z,w,d,'rgba(214,190,86,.6)');for(const h of hills){oval(h.x,h.z+h.r*.15,h.r*1.1,h.r*.8,'#5f8a3c');oval(h.x,h.z-h.r*.12,h.r*.85,h.r*.6,'#b3bd5c')}}
+window.NB.map=g=>{const oval=(x,z,w,d,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,z,w,d,0,0,7);g.fill()};
+for(const[x,z,w,d]of gold){oval(x,z,w*1.1,d*1.1,'rgba(222,196,92,.45)');oval(x,z,w*.7,d*.7,'rgba(230,200,90,.5)')}
+for(const h of hills){oval(h.x+2,h.z+h.r*.2,h.r*1.15,h.r*.75,'#5f8438');oval(h.x,h.z-h.r*.08,h.r*.95,h.r*.62,'#a9b556');oval(h.x-h.r*.2,h.z-h.r*.25,h.r*.5,h.r*.28,'#cfce72')}};
+mapBase=null;tiles.clear();
+chunks.forEach((c,k)=>dropChunk(c,k));
+}
 </script>
 </body></html>
