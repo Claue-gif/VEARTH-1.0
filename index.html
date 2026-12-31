@@ -1218,7 +1218,7 @@ const FIELDS=[[1,1740,615,1860,665],[1,1830,760,1990,820],[1,1860,870,1990,915],
 // Bright Field, measured on a close-up of his map
 // towns and wonders. R = how much room they take, c = the coin used there
 const PLACES=[
-['Zeta Kingdom',Q(2,895,815),'zeta',76,'z'],['Zampira Port',Q(2,575,880),'port',17,'z','zerakia'],['Zeria Port',Q(2,1110,965),'port',17,'z','zerakia'],
+['Zeta Kingdom',Q(2,895,815),'zeta',120,'z'],['Zampira Port',Q(2,575,880),'port',17,'z','zerakia'],['Zeria Port',Q(2,1110,965),'port',17,'z','zerakia'],
 ['Zeta Portal Hub',Q(2,880,955),'portal',9],['Colosseum',Q(2,1025,1035),'colosseum',21],['Kia Optima',Q(4,75,60),'town',24,'z','zerakia'],['Talia Village',Q(4,690,245),'village',15,'z','zerakia'],
 ['Darden Kingdom',Q(1,1870,745),'darden',30,'d'],['Yggdrasil',Q(2,465,620),'ygg',17],['Vandora Kingdom',Q(2,935,475),'vandora',92,'v'],['FrankFord Village',Q(1,1560,250),'frankford',21,'v'],
 ['Northern Watchtower',Q(2,1635,150),'tower',9],['Vineyard Village',Q(1,1312,212),'vineyard',13,'v'],['Endlord Tower',Q(1,785,215),'endtower',18],
@@ -1460,12 +1460,10 @@ const BUILD={
 village(s,cx,cz,st){const R=s.R;if(R>=11){well(cx,cz);ringHouses(cx,cz,R-3,Math.floor((R-3)*6.28/7),st);lamp4(cx,cz,4.2)}else ringHouses(cx,cz,R-2.4,4,st,2.4,2.4);if(R>15)ringHouses(cx,cz,R+3,Math.floor(R/1.5),st)},
 town(s,cx,cz,st){BUILD.village(s,cx,cz,st);ringHouses(cx,cz,10,8,st);sb(6,5,5,0xe8e2d2,cx,2.5,cz-10);cyl(1.8,1.8,1.4,0x6a8fb0,cx,5.6,cz-10);ball(1.7,0x6a8fb0,cx,6.4,cz-10);solid(cx,cz-10,6,5);boardSign('Ancient Library',cx+4.5,cz-6.5)},
 port(s,cx,cz,st){well(cx,cz);ringHouses(cx,cz,s.R-4,6,st);lamp4(cx,cz,4);for(let i=0;i<12;i++){const x=cx+(dr()-.5)*s.R*1.4,z=cz+(dr()-.5)*s.R*1.4;if(!fits(x,z,.8)||Math.hypot(x-cx,z-cz)<5)continue;if(i%2){sb(1,1,1,0xa9763f,x,.5,z,dr());solid(x,z,1,1)}else{cyl(.45,.4,1,0x8a5a2f,x,.5,z,8);solid(x,z,.9,.9)}}},
-zeta(s,cx,cz){const st=STY.zeta;ringWall(cx,cz,72,3.4,0xd9d0bc,0xc9992f,5);zetaGrand(cx,cz,st);
-// the world bank
-sb(12,7,8,0xf6ecd8,cx,3.5,cz-11);for(let x=-5;x<=5;x+=2)cyl(.35,.4,6,0xffffff,cx+x,3,cz-6.6);sb(13,.8,10,0xd9c9b0,cx,7.3,cz-10.5);ball(3.4,0xe8c14a,cx,8.4,cz-11);sc(.4,2.4,0xe8c14a,cx,12.4,cz-11);solid(cx,cz-11,12,8);boardSign('World Bank of Zeta',cx+8,cz-5);
-// the Sapling of Life
-cyl(3.2,3.4,.7,0xbdb6a6,cx,.35,cz+12,18);cyl(.45,.8,4,0x8a5a2f,cx,2.4,cz+12);[[0,5.4,0,2.3],[1.4,4.7,.4,1.4],[-1.4,4.8,-.3,1.5]].forEach(([x,y,z,r])=>ball(r,0x6ee07a,cx+x,y,cz+12+z).material=glow);solid(cx,cz+12,6,6);boardSign('Sapling of Life',cx+5,cz+15);
-for(let i=0;i<10;i++){const a=(i+.5)/10*Math.PI*2,x=cx+Math.sin(a)*20,z=cz+Math.cos(a)*20;if(Math.abs(x-cx)>4&&Math.abs(z-cz)>4&&fits(x,z,1.2)){stallModel(x,z,a+Math.PI,pick([0xc0392b,0x2f5daa,0x2f7d46,0x8e44ad]));solid(x,z,1.8,1.8)}}lamp4(cx,cz,6)},
+zeta(s,cx,cz){const st=STY.zeta;zetaGrand(cx,cz,st);
+{const x0=cx+53.6,z0=cz+22.2;sb(9,6,6,0xf6ecd8,x0,3,z0);for(let x=-4;x<=4;x+=2)cyl(.3,.35,5,0xffffff,x0+x,2.5,z0+3.4);sb(10,.7,7.6,0xd9c9b0,x0,6.3,z0+.4);ball(2.6,0xe8c14a,x0,7.2,z0);solid(x0,z0,9,7);boardSign('World Bank of Zeta',x0+5,z0+5);
+const x1=cx-53.6,z1=cz+22.2;cyl(3.2,3.4,.7,0xbdb6a6,x1,.35,z1,18);cyl(.45,.8,4,0x8a5a2f,x1,2.4,z1);[[0,5.4,0,2.3],[1.4,4.7,.4,1.4],[-1.4,4.8,-.3,1.5]].forEach(([x,y,z,r])=>ball(r,0x6ee07a,x1+x,y,z1+z).material=glow);solid(x1,z1,6,6);boardSign('Sapling of Life',x1+4,z1+4)}
+for(let i=0;i<10;i++){const a=(i+.5)/10*Math.PI*2,x=cx+Math.sin(a)*20,z=cz+Math.cos(a)*20;if(Math.abs(((a+.3927)%.7854)-.3927)*20>4&&fits(x,z,1.2)){stallModel(x,z,a+Math.PI,pick([0xc0392b,0x2f5daa,0x2f7d46,0x8e44ad]));solid(x,z,1.8,1.8)}}lamp4(cx,cz,6)},
 darden(s,cx,cz){const st=STY.darden;sb(9,4,7,0x8b8f96,cx,2,cz-7);sc(6,3,0x8a4a2a,cx,5.5,cz-7,4,Math.PI/4);sb(1.4,5,1.4,0x55565f,cx+3,4.5,cz-9);solid(cx,cz-7,9,7);boardSign("Dwarfs' Great Hall",cx-6,cz-2);
 ringHouses(cx,cz,17,14,st,3,2.8);ringHouses(cx,cz,26,20,st,3,2.8);
 [[-6,5],[6,5],[0,9]].forEach(([a,b])=>{const x=cx+a,z=cz+b;sb(2,1.1,1.6,0x5a5a62,x,.55,z);sb(1.4,.2,1,0xff7a2f,x,1.16,z).material=glow;sb(.9,.35,.45,0x33343c,x+2,.75,z);sb(.3,.6,.3,0x33343c,x+2,.3,z);solid(x,z,2,1.6);for(let i=0;i<4;i++){const m=ball(.22,0xd8d8d8,x,1.6,z,scene);smokes.push({m,x,z,o:i/4})}})},
@@ -1578,22 +1576,60 @@ const marketSpot=s=>({striso:[-9,7],strissa:[-9,7],heron:[-9,6],hiro:[-8,7],hera
 stalls.forEach(m=>{m.cur='hr';m.name='Grand Market, District 8'});
 for(const s of PLACES){if(s.k==='portal'||s.k==='bfhub')HUBS.push({n:s.n,x:s.p[0],z:s.p[1]});if(!s.c)continue;const [a,b]=marketSpot(s);stalls.push({x:s.p[0]+a,z:s.p[1]+b,a:0,cur:s.c,name:s.n+' market',own:s})}
 // Zeta Kingdom: guild cathedral, academy, plaza, inns, homes with room for wide streets
-function zetaGrand(cx,cz,st){const open=[[0,-44,20],[-44,0,14],[0,46,17],[0,-11,11],[0,12,8]];
-const free=[[0,-44,14],[-44,0,15],[49,10,12],[0,46,13],[-13,55,7],[0,-11,9],[0,12,7],[14,52,6],[-30,18,6],[31,-14,6],[0,36,5],[-16,46,5],[16,42,5],[0,-28,5],[-24,-6,5],[24,8,5]];
-let k=0;for(const r of[12.5,21.5,26.2,31,43.8,55.8,64.8]){const n=Math.floor(6.283*r/4.1);for(let i=0;i<n;i++){const a=(i+.5)/n*6.283,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r,off=(b,w)=>Math.cos(a-b)>0&&Math.abs(Math.sin(a-b))*r<w;
-if([0,1,2,3,4,5,6,7].some(q=>off(q*.785,q%2&&q!==1?3.6:q===1?5.6:5))||off(1.963,4.6)||off(-1.963,4.6)||free.some(([ox,oz,R])=>Math.hypot(x-cx-ox,z-cz-oz)<R)||stalls.some(m=>m.own&&m.own.k==='zeta'&&Math.hypot(x-m.x,z-m.z)<4))continue;
-const q=(x>cx?1:0)+(z>cz?2:0);k++;house(x,z,a+Math.PI,3.4,3.1,q===1?8+k%3:3.6+k%3*.8,st.w[k%st.w.length],[0x3f5a9c,0xe8b830,0xb5453c,0xb87333][q])}}
-for(let i=0;i<48;i++){const a=(i+.5)/48*6.283,x=cx+Math.sin(a)*40.5,z=cz+Math.cos(a)*40.5;if(i%6===2||Math.abs(x-cx)<7||Math.abs(z-cz)<6||Math.hypot(x-cx,z-cz+45)<12||Math.hypot(x-cx+44,z-cz)<12)continue;cyl(.15,.2,1.2,0x7a5230,x,.6,z,6);ball(.9,i%2?0x3f9a55:0x58b060,x,1.8,z)}
-for(let i=0;i<8;i++){const a=i*.785,sn=Math.sin(a),cs=Math.cos(a);for(const d of[-2.6,2.6])for(const r of[35.4,37,38.6])ball(.3,0xd6d1c2,cx+sn*r+cs*d,.5,cz+cs*r-sn*d)}
-[['Starlit Ward',-30,-28],['Crownward',30,-28],['Hearthrow',-30,30],['Cinderquay',30,30]].forEach(([n,x,z])=>sign(n,cx+x,cz+z,11,1.6));
+const ZH=[],zO=new T.Object3D();function zHouse(x,z,f,h,q,k){if(!land(x,z))return;ZH.push([x,z,f,h,q,k]);solid(x,z,3.3,3.3)}
+function zTex(n,draw){const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
+const zToon=o=>new T.MeshToonMaterial({gradientMap:worldRamp,...o});
+function zMany(geo,mat,list,place){const o=zO,col=new T.Color(),m=new T.InstancedMesh(geo,mat,list.length);list.forEach((h,i)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);const c=place(h,i,o);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(c!=null)m.setColorAt(i,col.set(c))});m.frustumCulled=false;scene.add(m);return m}
+function zHomes(){const o=zO;
+const wall=zTex(128,(g,n)=>{g.drawImage(zBrick(['#d98e6a','#cf7f5c','#e39c78','#c87456'],'#f3e6d2').image,0,0);for(const[u,v]of[[14,14],[84,14],[84,74]]){g.fillStyle='#fff6e4';g.fillRect(u-4,v-4,36,40);g.fillStyle='#7fc4e8';g.fillRect(u,v,28,32);g.fillStyle='#fff6e4';g.fillRect(u+12,v,4,32);g.fillRect(u,v+14,28,4);g.fillStyle='#2f5aa8';g.fillRect(u-12,v-2,7,36);g.fillRect(u+33,v-2,7,36)}g.fillStyle='#fff6e4';g.beginPath();g.arc(32,86,20,3.14,0);g.fill();g.fillRect(12,86,40,42);g.fillStyle='#6b4a2a';g.beginPath();g.arc(32,86,15,3.14,0);g.fill();g.fillRect(17,86,30,42)}),
+tile=zTex(128,(g,n)=>{g.fillStyle='#fff';g.fillRect(0,0,n,n);for(let y=0;y<n;y+=16)for(let x=-16+(y%32?8:0);x<n;x+=16){g.fillStyle=Math.random()<.5?'#ddd':'#f4f4f4';g.beginPath();g.roundRect(x+1,y,14,16,[0,0,8,8]);g.fill();g.strokeStyle='#888';g.stroke()}});tile.repeat.set(5,3);
+zMany(new T.BoxGeometry(3.3,1,3.2),zToon({map:wall}),ZH,([x,z,f,h,q,k])=>{o.position.set(x,h/2,z);o.rotation.y=f;o.scale.y=h;return['#ffffff','#ffe2c8','#f4efe2','#ffd9d0'][k%4]});
+const roof=new T.ConeGeometry(2.75,1,4);roof.rotateY(Math.PI/4);
+zMany(roof,zToon({map:tile}),ZH,([x,z,f,h,q,k])=>{const r=1.8+k%3*.4;o.position.set(x,h+r/2,z);o.rotation.y=f;o.scale.y=r;return[0x3f6fc4,0x2f5aa8,0x4a7fd0,0x3563a8][(q+k)%4]});
+const top=([x,z,f,h])=>[x+Math.cos(f),h+2,z-Math.sin(f)];
+zMany(new T.BoxGeometry(.55,1.8,.55),zToon({color:0x9a5a48}),ZH,h=>{o.position.set(...top(h));o.rotation.y=h[2]});
+const front=(h,y)=>[h[0]+Math.sin(h[2])*1.75,y,h[1]+Math.cos(h[2])*1.75];
+zMany(new T.BoxGeometry(2.8,.18,.9),zToon({color:0xffffff}),ZH.filter((h,i)=>i%2===0),(h,i,o)=>{o.position.set(...front(h,2.15));o.rotation.y=h[2];return['#e04f43','#f0b429','#2f8f6a','#8e5bb5'][i%4]});
+zMany(new T.BoxGeometry(1.3,.3,.35),zToon({color:0x58b060}),ZH.filter((h,i)=>i%2===1),(h,i,o)=>{o.position.set(...front(h,1.1));o.rotation.y=h[2]});
+const smk=ZH.filter((h,i)=>i%3===0).map(top),N=4,puff=new T.InstancedMesh(new T.SphereGeometry(.4,6,4),new T.MeshBasicMaterial({color:0xdedbd5,transparent:true,opacity:.45,depthWrite:false}),smk.length*N);puff.frustumCulled=false;
+const move=()=>{const t=performance.now()/4000;smk.forEach(([x,y,z],j)=>{for(let i=0;i<N;i++){const q=(t+i/N+j*.37)%1;o.position.set(x+q*q*1.6,y+1+q*3,z+q*.5);o.scale.setScalar(.4+q*1.1-(q>.8?(q-.8)*6:0));o.updateMatrix();puff.setMatrixAt(j*N+i,o.matrix)}});puff.instanceMatrix.needsUpdate=true};move();puff.onBeforeRender=move;scene.add(puff);
+}
+const ZRING=[[17,3],[50,4],[66,3],[84,4],[100,3],[112,3]],ZOUT=[2.749,-2.749],ZWAY=[0,1,2,3,4,5,6,7].map(i=>[i*.7854,i===0||i===4||i===2||i===6?6:i===1?7:4]);
+const ZSET=[[0,-58,14.5],[-53.6,-22.2,11],[53.6,-22.2,12],[53.6,-16,8],[-53.6,-11,8],[-42.6,-14,4],[-42.6,-31,4.5],[53.6,22.2,10],[-53.6,22.2,8],[22.8,89,6.5],[-69.3,-28.7,6.5],[69.3,-28.7,6.5],[0,100,17],[0,36,5],[-16,46,5],[16,42,5],[0,-28,5],[-24,-6,5],[24,8,5]];
+function zFree(u,v){const r=Math.hypot(u,v),a=Math.atan2(u,v);if(r>84&&r<101&&ZPARK.some(p=>zNear(a,p)<.33))return false;const off=(b,w)=>Math.cos(a-b)>0&&Math.abs(Math.sin(a-b))*r<w;
+return !(ZRING.some(([R,w])=>Math.abs(r-R)<w/2+1.9)||Math.abs(r-37)<4.2||ZWAY.some(([b,w])=>off(b,w/2+2.4))||(r>37&&ZOUT.some(b=>off(b,4.6)))||ZSET.some(([x,z,R])=>Math.hypot(u-x,v-z)<R))}
+const ZPARK=[-.393,1.178,-1.178,1.963,-1.963],zNear=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+function zBrick(base,mortar){return zTex(128,(g,n)=>{g.fillStyle=mortar;g.fillRect(0,0,n,n);for(let y=0;y<n;y+=10)for(let x=-(y%20?11:0);x<n;x+=22){g.fillStyle=base[Math.random()*base.length|0];g.fillRect(x+1,y+1,20,8)}})}
+function zWall(cx,cz){const R=116,gates=[...ZWAY.map(([a,w])=>a===0?[-.036,18]:[a,w+2]),...ZOUT.map(a=>[a,6])],seg=[];
+for(let i=0;i<300;i++){const a=i/300*6.283,x=cx+Math.sin(a)*R,z=cz+Math.cos(a)*R;if(gates.some(([b,w])=>zNear(a,b)*R<w/2+1.3)||!land(x,z))continue;seg.push([x,z,a]);solid(x,z,2.2,2.2)}
+const tx=zBrick(['#b9705a','#a85f4a','#c4806a'],'#e6dccb');zMany(new T.BoxGeometry(2.5,5,1.8),zToon({map:tx}),seg,([x,z,a],i,o)=>{o.position.set(x,2.5,z);o.rotation.y=a});
+zMany(new T.BoxGeometry(1.2,.9,2),zToon({color:0xd9d0bc}),seg,([x,z,a],i,o)=>{o.position.set(x,5.4,z);o.rotation.y=a});
+for(const[b,w]of gates){const d=(w/2+1.6)/R;for(const a of[b-d,b+d]){const x=cx+Math.sin(a)*R,z=cz+Math.cos(a)*R;cyl(1.3,1.5,7.5,0xb9705a,x,3.75,z,10);sc(1.8,2.6,0x2f5aa8,x,8.8,z,10);solid(x,z,2,2)}
+sb(w+1.5,1.2,2,0xd9d0bc,cx+Math.sin(b)*R,6,cz+Math.cos(b)*R,b)}
+sign('North Gate',cx,cz-R,11,2);sign('South Gate',cx,cz+R,11,2)}
+function zGreen(cx,cz){const trees=[],bush=[],flowers=[],clear=(u,v)=>{const a=Math.atan2(u,v),r=Math.hypot(u,v);return !ZWAY.some(([b,w])=>Math.cos(a-b)>0&&Math.abs(Math.sin(a-b))*r<w/2+1.5)&&!(r>37&&ZOUT.some(b=>zNear(a,b)*r<4))&&!ZSET.some(([x,z,R])=>Math.hypot(u-x,v-z)<R)&&land(cx+u,cz+v)};
+for(const r of[19.7,46.7,80.7,109])for(let i=0;i<Math.floor(r*6.283/7);i++){const a=i*7/r,u=Math.sin(a)*r,v=Math.cos(a)*r;if(clear(u,v)&&!(r>80&&r<100&&ZPARK.some(p=>zNear(a,p)<.3))){(i%3?trees:bush).push([cx+u,cz+v]);if(i%3===1)flowers.push([cx+u+1,cz+v])}}
+for(const p of ZPARK){for(let i=0;i<46;i++){const a=p+((i*.618)%1-.5)*.52,r=87.5+(i*.377)%1*10,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(Math.hypot(x-cx-Math.sin(p)*92,z-cz-Math.cos(p)*92)<5.8)continue;(i%3===0?trees:i%3===1?bush:flowers).push([x,z])}
+const x=cx+Math.sin(p)*92,z=cz+Math.cos(p)*92;for(let i=0;i<22;i++){const a=i/22*6.283;ball(.45,0xaaa294,x+Math.sin(a)*4.4,.2,z+Math.cos(a)*4.4)}for(let i=0;i<5;i++)ball(.35,0x3f9a55,x+Math.sin(i*2.4)*2.4,.14,z+Math.cos(i*2.4)*2.4);solid(x,z,6,6);
+for(const d of[-6,6]){const bx=x+Math.cos(p)*d,bz=z-Math.sin(p)*d;sb(2.2,.2,.8,0x8a5a2f,bx,.6,bz,p+1.5708);sb(2,.5,.5,0x4a3b2a,bx,.3,bz,p+1.5708)}sign('Park pond',x,z,4,1.3)}
+zMany(new T.CylinderGeometry(.18,.25,1.4,6),zToon({color:0x7a5230}),trees,([x,z],i,o)=>{o.position.set(x,.7,z)});
+zMany(new T.SphereGeometry(1.15,8,6),zToon({color:0xffffff}),trees,([x,z],i,o)=>{o.position.set(x,2.1,z);return['#3f9a55','#58b060','#77bf4e'][i%3]});
+zMany(new T.SphereGeometry(.65,7,5),zToon({color:0x4fa552}),bush,([x,z],i,o)=>{o.position.set(x,.45,z)});
+zMany(new T.SphereGeometry(.28,6,4),zToon({color:0xffffff}),flowers,([x,z],i,o)=>{o.position.set(x,.3,z);return['#ff6fa5','#ffd23f','#ffffff','#c58bff'][i%4]})}
+function zetaGrand(cx,cz,st){let k=0;
+for(const r of[22.5,27.5,31.5,43.5,55,60.5,72,77.5,89.5,95,106]){const n=Math.floor(6.283*r/4.3);for(let i=0;i<n;i++){const a=(i+.5)/n*6.283,u=Math.sin(a)*r,v=Math.cos(a)*r;
+if(!zFree(u,v)||stalls.some(m=>m.own&&m.own.k==='zeta'&&Math.hypot(cx+u-m.x,cz+v-m.z)<4))continue;const q=(u>0?1:0)+(v>0?2:0);k++;zHouse(cx+u,cz+v,a+Math.PI,q===1?8+k%3:3.6+k%3*.8,q,k)}}
+zHomes();zWall(cx,cz);zGreen(cx,cz);
+for(let i=0;i<64;i++){const a=(i+.5)/64*6.283,u=Math.sin(a)*40.8,v=Math.cos(a)*40.8;if(ZWAY.some(([b,w])=>Math.cos(a-b)>0&&Math.abs(Math.sin(a-b))*40.8<w/2+1.5))continue;cyl(.15,.2,1.2,0x7a5230,cx+u,.6,cz+v,6);ball(.9,i%2?0x3f9a55:0x58b060,cx+u,1.8,cz+v)}
+[['Starlit Ward',-52,-55],['Crownward',52,-55],['Hearthrow',-55,58],['Cinderquay',55,58]].forEach(([n,x,z])=>sign(n,cx+x,cz+z,13,1.8));
 const spire=(x,z,h,r)=>{cyl(r,r*1.1,h,0xf4efe2,x,h/2,z,10);sc(r*1.35,r*3,0x3f5a9c,x,h+r*1.5,z,10);ball(.25,0xe8c14a,x,h+r*3.1,z)};
-const gz=cz-45;sb(11,5,6,0xf4efe2,cx,2.5,gz);sb(11.6,.5,6.6,0xc9992f,cx,5.2,gz);sb(5,2.6,4,0xf4efe2,cx,6.6,gz);
+const gz=cz-58;sb(11,5,6,0xf4efe2,cx,2.5,gz);sb(11.6,.5,6.6,0xc9992f,cx,5.2,gz);sb(5,2.6,4,0xf4efe2,cx,6.6,gz);
 for(const d of[-6.5,6.5]){spire(cx+d,gz+3,7,1.2);spire(cx+d,gz-3,6,1)}spire(cx,gz,11,1.3);spire(cx-3.2,gz+3.2,8,.7);spire(cx+3.2,gz+3.2,8,.7);
 ball(1.1,0x7fe9ff,cx,4,gz+2.8);sb(2.2,2.8,.3,0x6b4a2a,cx,1.4,gz+3.1);solid(cx,gz,15,8);sign('Zeria Guild Cathedral',cx,gz+6,5,2);
-const ax=cx-44;cyl(5,5.4,8,0xd8d0ee,ax,4,cz,14);sc(6,6,0x6a4fa3,ax,11,cz,14);for(const[dx,dz]of[[-7,-7],[7,-7],[-7,7],[7,7]])spire(ax+dx,cz+dz,9,1.2);ball(1.2,0xb58cff,ax,17,cz);solid(ax,cz,11,11);sign('Sorcery Academy',ax,cz+9,9,2);
-cyl(3.5,3.8,.8,0xbdb6a6,cx,.4,cz+46,18);cyl(.5,.6,3,0xd6d1c2,cx,1.9,cz+46);ball(1,0x7fd4f0,cx,3.7,cz+46);solid(cx,cz+46,7,7);sign('Sunstep Plaza',cx,cz+52,7,1.8);
-[['Finn Inn',14,52,0x2f5daa],['Sernya Inn',-30,18,0x2f7d46],['Moskolisk Inn',31,-14,0xc0392b]].forEach(([n,x,z,c])=>{house(cx+x,cz+z,0,6,5,6,0xfff0d8,c);sign(n,cx+x,cz+z+3,9,1.5)});
-for(let z=-30;z<=62;z+=9)for(const x of[-6,6])lanterns(cx+x,cz+z)}
+const ax=cx-53.6,az=cz-22.2;cyl(3.4,3.7,6,0xd8d0ee,ax,3,az,14);sc(4,4,0x6a4fa3,ax,8,az,14);for(const[x,z]of[[-4.6,-4.6],[4.6,-4.6],[-4.6,4.6],[4.6,4.6]])spire(ax+x,az+z,7,.8);ball(.9,0xb58cff,ax,12,az);solid(ax,az,8,8);sign('Sorcery Academy',ax,az+6,7,2);
+const px=cx+9,pz=cz+106;cyl(2.8,3,.8,0xbdb6a6,px,.4,pz,18);cyl(.4,.5,2.6,0xd6d1c2,px,1.7,pz);ball(.8,0x7fd4f0,px,3.3,pz);solid(px,pz,5.6,5.6);sign('Sunstep Plaza',cx,cz+101,8,2);
+[['Finn Inn',22.8,89,0x2f5daa],['Sernya Inn',-69.3,-28.7,0x2f7d46],['Moskolisk Inn',69.3,-28.7,0xc0392b]].forEach(([n,x,z,c])=>{house(cx+x,cz+z,0,6,5,6,0xfff0d8,c);sign(n,cx+x,cz+z+3,9,1.5)});
+for(let v=-44;v<=90;v+=9)for(const x of[-4.2,4.2])if(Math.abs(Math.abs(v)-37)>4)lanterns(cx+x,cz+v)}
 function lanterns(x,z){cyl(.1,.14,3.2,0x4a3b2a,x,1.6,z,6);ball(.35,0xffd23f,x,3.4,z)}
 function buildPlace(s){const [cx,cz]=s.p,st=STY[s.st||COINSTYLE[s.c]||'ohara'],keep=ds,keep2=seed;ds=(Math.abs(cx*31+cz*17)|0)%99991+7;seed=(Math.abs(cx*7+cz*13)|0)%99991+11;still.clear();
 for(const m of stalls)if(m.own===s){stallModel(m.x,m.z,0,pick([0xc0392b,0x2f5daa,0x2f7d46,0xd98a2f]));solid(m.x,m.z,1.8,1.2)}
@@ -1614,7 +1650,7 @@ darden:["Dwarfern steel, the finest!","We Dwarfs build the ships you sail on.","
 const ROLES={zeta:['merchant','noble','merchant','guard','citizen'],ohara:['citizen','scholar','mage','farmer'],zerakia:['citizen','farmer','merchant','fisher'],sylvara:['farmer','citizen','fisher','guard'],vandora:['guard','guard','farmer','citizen'],darden:['smith','smith','merchant']};
 const folk=(role,x,z,opt)=>{add(role,x,z,'stand',opt);return crowd[crowd.length-1]};
 for(const s of PLACES){const st=s.k==='zeta'?'zeta':s.st||COINSTYLE[s.c];if(!s.c||s.k==='heaven'||s.k==='vandora'||s.st==='ohara'&&s.R>=26)continue;const n=s.k==='zeta'?16:s.R>=28?9:s.R>=11?4:2,[cx,cz]=s.p;
-for(let i=0;i<n;i++){const a=(i+.4)/n*6.283,r=Math.min(s.R-4,s.k==='zeta'?[17,50.5,61,69][i%4]:s.st==='ohara'&&s.R>=26?7+(i%3)*3:s.k==='sylvara'?8+(i%2)*10:6.5+(i%3)*2.2),x=cx+Math.sin(a)*Math.max(2.4,r),z=cz+Math.cos(a)*Math.max(2.4,r);
+for(let i=0;i<n;i++){const a=(i+.4)/n*6.283,r=Math.min(s.R-4,s.k==='zeta'?[17,50,66,84][i%4]:s.st==='ohara'&&s.R>=26?7+(i%3)*3:s.k==='sylvara'?8+(i%2)*10:6.5+(i%3)*2.2),x=cx+Math.sin(a)*Math.max(2.4,r),z=cz+Math.cos(a)*Math.max(2.4,r);
 if(!land(x,z)||stalls.some(m=>m.own===s&&Math.hypot(x-m.x,z-m.z)<3.2))continue;const p=folk(ROLES[st][i%ROLES[st].length],x,z,{ry:a+Math.PI,line:TALK[st][i%TALK[st].length]});if(st==='darden')p.g.scale.setScalar(.72);if(i%3===1){p.act='line';p.dx=Math.cos(a)*2;p.dz=-Math.sin(a)*2}}}
 // Vanguard patrols on the roads of Vandora
 {const V=placeNamed('Vandora Kingdom').p;for(const n of['Vanguard Training Camp','Snow Leopard Farm','Forest Outskirts','Eastwatch Port','Vandora Coastal Port']){const q=placeNamed(n).p,L=Math.hypot(q[0]-V[0],q[1]-V[1]),ux=(q[0]-V[0])/L,uz=(q[1]-V[1])/L;
@@ -1642,7 +1678,7 @@ for(const[u,v]of VCAMPS)for(const[a,b]of[[-4,0],[4,1],[0,6]])duel('guard',cx+u+a
 for(const s of PLACES){if(s.c!=='z')continue;const big=s.k==='zeta',[cx,cz]=s.p;
 const games=big?[[0,36],[-16,46],[16,42],[0,-28],[-24,-6],[24,8]]:[[s.R*.3,s.R*.3]];
 for(const[dx,dz]of games)if(land(cx+dx,cz+dz))for(let i=0;i<3;i++){const p=party(cx+dx,cz+dz,'chase',{line:'Tag! You are it!'},true);p.a=i*2.1;p.r=2.6}
-for(let i=0;i<(big?24:5);i++){const x=big?cx+(i%2?3:-3):cx+(i-2)*2.5,z=big?cz-30+i*3.8:cz-3+(i%2)*6;if(!land(x,z))continue;
+for(let i=0;i<(big?24:5);i++){const x=big?cx+(i%2?2:-2):cx+(i-2)*2.5,z=big?cz-30+i*3.8:cz-3+(i%2)*6;if(!land(x,z))continue;
 const p=folk(['citizen','merchant','farmer','scholar'][i%4],x,z,{line:'Busy day today!'});p.act='line';p.dx=big?0:4;p.dz=big?8:0;p.t=i*5}}
 for(const m of stalls)if(m.own)folk('merchant',m.x,m.z-1.2,{ry:0,line:'Buying and selling! Come to the stall and press Use.'});
 const talker=(name,x,z,lines)=>{const p=folk('scholar',x,z,{name,talk:lines});label(name,p.g,2.9);return p};
@@ -1652,20 +1688,20 @@ function zAt(x,z,name,y=3){[x,z]=land(x,z)?[x,z]:spot(x,z);const g=new T.Group()
 const zUse=(g,a,f,r=3.5)=>ZS.push({g,a,f,r}),zWin=t=>{sfx('chime');hud();pop(t)};
 function zSpot(){const p=player.position;for(const s of ZS)if(s.g.visible&&Math.hypot(p.x-s.g.position.x,p.z-s.g.position.z)<s.r)return[s.a,s.f]}
 const zBody=(g,c,r)=>{ball(r,c,0,r,0,g);ball(r*.6,c,0,r*1.7,r*.8,g);return g};
-const Z=placeNamed('Zeta Kingdom').p,zc=(x,z,n,y)=>zAt(Z[0]+x,Z[1]+z,n,y),geese=[];let caught=0,fed=0,knee=0,lit=0,riddle=0,serpent,fox;
+const Z=placeNamed('Zeta Kingdom').p,zMv=(x,z)=>Math.abs(x)>85?[x,z]:z<-30&&Math.abs(x)<12?[x,z-13]:x<-25&&Math.abs(z)<20?[x-9.6,z-22.2]:x>30&&z>=0&&z<=20?[x+4.6,z-32]:Math.abs(x)<=15&&z>=38?[x,z+54]:[x,z],zc=(x,z,n,y)=>{const[u,v]=zMv(x,z);return zAt(Z[0]+u,Z[1]+v,n,y)},geese=[];let caught=0,fed=0,knee=0,lit=0,riddle=0,serpent,fox;
 // inns
 for(const[n,x,z,a,f,line]of[['Finn',14,57,'eat sea stew',()=>sp=maxSP(),'Sea stew for tired legs! They say there are hidden coves.'],['Sernya',-30,23,'sip moon tea',()=>mp=maxMP(),'Moon tea and quiet books. Stay a while.'],['Moskolisk',31,-9,'eat dumplings',()=>hp=maxHP(),'Hot dumplings! Who wants to arm wrestle?']]){
-talker(n,Z[0]+x+2,Z[1]+z,[line]);zUse(zc(x-2,z),a,()=>{f();zWin(n+' Inn: you feel rested')},2.5)}
+const[u,v]=n==='Finn'?[22.8,93]:[n==='Sernya'?-69.3:69.3,-24.7];talker(n,Z[0]+u+2,Z[1]+v,[line]);zUse(zAt(Z[0]+u-2,Z[1]+v),a,()=>{f();zWin(n+' Inn: you feel rested')},2.5)}
 // Saffron Market and Tidemarket
 const port=placeNamed('Kia Optima').p;
-for(const[x,z,n]of[[Z[0]+49,Z[1]+10,'Saffron Market'],[port[0]-8,port[1]+8,'Tidemarket']]){const g=zAt(x,z,n,5);
+for(const[x,z,n]of[[Z[0]+53.6,Z[1]-22.2,'Saffron Market'],[port[0]-8,port[1]+8,'Tidemarket']]){const g=zAt(x,z,n,5);
 for(let i=0;i<5;i++){const dx=i*3-6,dz=i%2*4;box(2,1,1.2,0x8a5a2f,dx,.5,dz,g);box(2.4,.3,1.6,[0xc0392b,0xf0a020,0x2f5daa][i%3],dx,2.2,dz,g);ball(.3,0xffa030,dx,1.3,dz,g)}
 talker(n+' crier',g.position.x,g.position.z+3,['Hear ye! Fresh food, materials and pet treats today!'])}
 // farms outside the wall
-{const g=zc(-96,20,'Amberfold wheat farm: catch 5 geese',4);talker('Farmer Odo',g.position.x+3,g.position.z,['My geese escaped! Catch all five, please.']);
+{const g=zc(-134,30,'Amberfold wheat farm: catch 5 geese',4);talker('Farmer Odo',g.position.x+3,g.position.z,['My geese escaped! Catch all five, please.']);
 for(let i=0;i<5;i++){const q=zBody(zAt(g.position.x+i*2-4,g.position.z+6),0xffffff,.4);geese.push(q);const u={g:q,a:'catch the goose',r:2,f:()=>{q.visible=false;q.userData.got=1;q.userData.got=1;if(++caught===5){rpg.xp+=20;saveRPG();zWin('All geese are home! +20 EXP')}else zWin('Geese caught: '+caught+'/5')}};ZS.push(u)}}
-{const g=zc(-92,-22,'Puffwool pasture',4);for(let i=0;i<4;i++){const q=zBody(zAt(g.position.x+i*3-4,g.position.z+3),0xf8f4ff,.8);zUse(q,'brush the Puffwool',()=>{q.userData.float=performance.now()+6000;zWin('So fluffy, it floats!')},2)}}
-{const g=zc(92,20,'Pumpkin terraces',4);let t=0;for(let i=0;i<8;i++)ball(.6,0xf08020,i%4*2-3,.5,(i>>2)*2,g);zUse(g,'water or harvest the pumpkins',()=>{const n=performance.now();if(!t){t=n+30000;zWin('Watered. Come back in 30 seconds.')}else if(n<t)pop('Still growing...');else{t=0;rpg.xp+=10;saveRPG();zWin('Harvest! +10 EXP')}},5)}
+{const g=zc(-130,-34,'Puffwool pasture',4);for(let i=0;i<4;i++){const q=zBody(zAt(g.position.x+i*3-4,g.position.z+3),0xf8f4ff,.8);zUse(q,'brush the Puffwool',()=>{q.userData.float=performance.now()+6000;zWin('So fluffy, it floats!')},2)}}
+{const g=zc(132,30,'Pumpkin terraces',4);let t=0;for(let i=0;i<8;i++)ball(.6,0xf08020,i%4*2-3,.5,(i>>2)*2,g);zUse(g,'water or harvest the pumpkins',()=>{const n=performance.now();if(!t){t=n+30000;zWin('Watered. Come back in 30 seconds.')}else if(n<t)pop('Still growing...');else{t=0;rpg.xp+=10;saveRPG();zWin('Harvest! +10 EXP')}},5)}
 // spirits and creatures
 {const g=zAt(-1058,30,'Mirelle, lake spirit',4);ball(.8,0x7fe9ff,0,1.8,0,g);zUse(g,'hear the lake riddle',()=>{if(!riddle++)pop('I have rivers but no water, towns but no people. What am I? (Press F when you know)');else{mp=maxMP();zWin('A map! The lake grows calm.')}})}
 {const g=zBody(zAt(-1190,80,'Frostmane lynx'),0xdfefff,.8);g.userData.roam=8}
@@ -1678,27 +1714,31 @@ for(const[x,z]of[WALLS[0][0][1],WALLS[1][0][1],WALLS[1][0][2]]){const g=zAt(x+4,
 serpent=new T.Group();scene.add(serpent);for(let i=0;i<14;i++)ball(1.4-i*.07,0x49d6c0,0,0,0,serpent);zWin('The sky serpent wakes!')},4)}
 
 // ===== Zeta city plan: roads, canals, gardens (ground) plus painted roofs (world map) =====
-let zMapArt;{const S=1024,k=S/142,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c},ground=mk(),g=ground.getContext('2d');let n=7;const rn=()=>(n=(n*16807)%2147483647)/2147483647;
+let zMapArt;{const S=2048,k=S/232,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c},ground=mk(),g=ground.getContext('2d');let n=7;const rn=()=>(n=(n*16807)%2147483647)/2147483647;
 const P=(a,r)=>[S/2+Math.sin(a)*r*k,S/2+Math.cos(a)*r*k],ring=(r,w,c)=>{g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.arc(S/2,S/2,r*k,0,7);g.stroke()},ray=(a,r0,r1,w,c)=>{g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.moveTo(...P(a,r0));g.lineTo(...P(a,r1));g.stroke()};
 g.fillStyle='#d9cfbd';g.fillRect(0,0,S,S);
-for(let i=0;i<9000;i++){g.fillStyle=rn()<.5?'#cbbfa9':'#e6ddcb';g.fillRect(rn()*S,rn()*S,7,5)}
+for(let y=0;y<S;y+=11)for(let x=(y%22)/2;x<S;x+=14){g.fillStyle=['#c08066','#b3735b','#cb8d72','#b97a62'][rn()*4|0];g.beginPath();g.roundRect(x,y,12,9,3);g.fill()}
 for(const[a,r]of[[2.7,52],[-2.7,52],[.4,56],[-.45,55]]){const[x,y]=P(a,r);g.fillStyle='#86ad55';g.beginPath();g.arc(x,y,6*k,0,7);g.fill()}
-for(const[w,c]of[[5.6,'#8f8270'],[3.8,'#2f8fb0'],[1.2,'#7fd0e0']]){ring(37,w,c);ray(1.963,37,71,w,c);ray(-1.963,37,71,w,c)}
-for(const[w,c]of[[1,'#9c8a68'],[0,'#f1e3bd']]){ring(17,2.6+w,c);ring(50.5,3.4+w,c);ring(61,2.4+w,c);ring(69,3+w,c);
-for(let i=0;i<8;i++)ray(i*.785,8,71,(i%4?3.4:7)+w,c);ray(.785,8,71,7+w,c)}
+const out=(a,w,c)=>ray(a,37,116,w,c);
+for(const[w,c]of[[5.6,'#8f8270'],[4,'#2f8fb0'],[1.2,'#7fd0e0']]){ring(37,w,c);ZOUT.forEach(a=>out(a,w,c))}
+const pv=document.createElement('canvas');pv.width=pv.height=32;{const q=pv.getContext('2d');q.fillStyle='#b7a98c';q.fillRect(0,0,32,32);q.fillStyle='#efe4c8';for(let y=0;y<32;y+=8)for(let x=-(y%16?8:0);x<32;x+=16)q.fillRect(x+1,y+1,14,6)}
+{const c=g.createPattern(pv,'repeat');g.fillStyle=c;g.beginPath();g.arc(S/2,S/2+100*k,16*k,0,7);g.fill()}
+for(const p of ZPARK){g.strokeStyle='#7fae4f';g.lineWidth=12.5*k;g.beginPath();g.arc(S/2,S/2,92*k,1.5708-p-.3,1.5708-p+.3);g.stroke()}
+for(const[e,c]of[[1,'#8a7a5c'],[0,g.createPattern(pv,'repeat')]]){g.strokeStyle=c;g.lineWidth=(4+e)*k;g.beginPath();g.arc(S/2,S/2-58*k,11.5*k,0,7);g.stroke();for(const[R,w]of ZRING)ring(R,w+e,c);for(const[a,w]of ZWAY){if(a>3&&a<3.3){ray(a,8,52,w+e,c);ray(a,64,115,w+e,c)}else ray(a,8,115,w+e,c)}}
 const map=mk(),m=map.getContext('2d');m.beginPath();m.arc(S/2,S/2,S/2-4,0,7);m.save();m.clip();m.drawImage(ground,0,0);
 const id=g.getImageData(0,0,S,S).data;
 for(let y=12;y<S;y+=21)for(let x=12+(y%42?10:0);x<S;x+=23){const i=(y*S+x)*4;if(!(id[i]<236&&id[i]>195&&id[i+2]>160))continue;
-m.fillStyle='#f3e8d0';m.fillRect(x-7,y-3,14,10);m.fillStyle=['#b5553f','#a8643c','#8f4b3a','#4f6a96'][rn()*4|0];m.beginPath();m.moveTo(x-9,y-2);m.lineTo(x,y-10);m.lineTo(x+9,y-2);m.fill()}
+m.fillStyle='#f3e8d0';m.fillRect(x-7,y-3,14,10);m.fillStyle=['#3f6fc4','#2f5aa8','#4a7fd0','#3563a8'][rn()*4|0];m.beginPath();m.moveTo(x-9,y-2);m.lineTo(x,y-10);m.lineTo(x+9,y-2);m.fill()}
 m.restore();m.strokeStyle='#8d8578';m.lineWidth=16;m.beginPath();m.arc(S/2,S/2,S/2-9,0,7);m.stroke();
 const tower=(x,y,r,h)=>{m.fillStyle='#f4efe2';m.fillRect(x-r,y-h,r*2,h);m.fillStyle='#3f5a9c';m.beginPath();m.moveTo(x-r*1.4,y-h);m.lineTo(x,y-h-r*3);m.lineTo(x+r*1.4,y-h);m.fill()};
-for(let i=0;i<16;i++)tower(...P(i*.3927,69.5),11,22);
-{const[x,y]=P(3.1416,45);for(const[dx,r,h]of[[-48,13,44],[48,13,44],[-24,10,62],[24,10,62],[0,18,84]])tower(x+dx,y+30,r,h)}
-{const[x,y]=P(-1.571,44);for(const d of[-30,0,30])tower(x+d,y+20,11,d?34:56)}
+for(const[a,w]of ZWAY){m.strokeStyle='#f1e3bd';m.lineWidth=w*k;m.beginPath();m.moveTo(...P(a,108));m.lineTo(...P(a,117));m.stroke()}
+for(let i=0;i<16;i++)tower(...P(i*.3927,113),11,22);
+{const[x,y]=P(3.1416,58);for(const[dx,r,h]of[[-48,13,44],[48,13,44],[-24,10,62],[24,10,62],[0,18,84]])tower(x+dx,y+30,r,h)}
+{const[x,y]=P(-1.963,58);for(const d of[-30,0,30])tower(x+d,y+20,11,d?34:56)}
 zMapArt=map;
-const t=new T.CanvasTexture(ground);t.anisotropy=8;const q=new T.Mesh(new T.CircleGeometry(71,96),new T.MeshToonMaterial({map:t,gradientMap:worldRamp}));q.rotation.x=-Math.PI/2;q.position.set(Z[0],.03,Z[1]);q.receiveShadow=true;scene.add(q)}
+const t=new T.CanvasTexture(ground);t.anisotropy=8;const q=new T.Mesh(new T.CircleGeometry(115,128),new T.MeshToonMaterial({map:t,gradientMap:worldRamp}));q.rotation.x=-Math.PI/2;q.position.set(Z[0],.03,Z[1]);q.receiveShadow=true;scene.add(q)}
 // ===== Zeta Kingdom: plaza, avenue, cathedral, academy, market =====
-let orrery,rose;{const g=(x,z,n,y)=>zc(x,z,n,y),board=(x,z,n,msg)=>{const q=g(x,z,n,3.6);box(2.4,1.6,.2,0x8a5a2f,0,1.9,0,q);box(.2,1.2,.2,0x4a3b2a,-1,.6,0,q);box(.2,1.2,.2,0x4a3b2a,1,.6,0,q);zUse(q,'read the '+n.toLowerCase(),()=>pop(msg),2.5)},npc=(n,x,z,line)=>talker(n,Z[0]+x,Z[1]+z,[line]);
+let orrery,rose;{const g=(x,z,n,y)=>zc(x,z,n,y),board=(x,z,n,msg)=>{const q=g(x,z,n,3.6);box(2.4,1.6,.2,0x8a5a2f,0,1.9,0,q);box(.2,1.2,.2,0x4a3b2a,-1,.6,0,q);box(.2,1.2,.2,0x4a3b2a,1,.6,0,q);zUse(q,'read the '+n.toLowerCase(),()=>pop(msg),2.5)},npc=(n,x,z,line)=>{const[u,v]=zMv(x,z);talker(n,Z[0]+u,Z[1]+v,[line])};
 board(8,40,'Party board','Looking for members: golem hunt, goose chase, lake riddle.');
 const way=g(-8,40,'Waystone',3.5);box(.9,2.6,.9,0x8a96a8,0,1.3,0,way);ball(.5,0x7fe9ff,0,3,0,way);zUse(way,'rest at the waystone',()=>{hp=maxHP();sp=maxSP();mp=maxMP();zWin('You feel refreshed.')},2.5);
 const ring=g(-13,55,'Duel ring',3);for(let i=0;i<14;i++){const a=i*.449;box(.3,.8,.3,0xc0392b,Math.sin(a)*4,.4,Math.cos(a)*4,ring)}let hits=0;npc('Sparring partner',-13,57,'Step in the ring and press F when you are ready. Only if you want to!');zUse(ring,'practice duel',()=>{if(++hits<3)zWin('Good hit! '+hits+'/3');else{hits=0;rpg.xp+=5;saveRPG();zWin('You won the friendly duel! +5 EXP')}},3);
@@ -1713,6 +1753,39 @@ const gh=g(-33,-9,'Glasshouse',4);box(4,2.4,3,0x9fe8d8,0,1.2,0,gh);zUse(gh,'brew
 let step=0;[['moon',-48,13],['sun',-44,15],['star',-40,13]].forEach(([n,x,z],i)=>{const r=g(x,z,n+' rune',2.4);ball(.5,0xb58cff,0,.6,0,r);zUse(r,'touch the '+n+' rune',()=>{const want=[1,2,0][step];if(i!==want){step=0;return pop('The runes fade. Hint: sun, star, moon.')}if(++step<3)zWin('The rune glows.');else{step=0;zWin('Puzzle solved! A sparkle swirls around you.')}},1.6)});
 board(44,17,'Trading board','Wanted: wool and pumpkins. Offered: capes and pet treats.');
 [['Cooked food',43,6],['Crafting materials',55,6],['Pet treats',55,16]].forEach(([n,x,z])=>{const q=g(x,z,n,3.2);box(2.2,1,1.2,0x8a5a2f,0,.5,0,q);for(const d of[-.7,0,.7])ball(.3,0xffa030,d,1.3,0,q);box(2.6,.25,1.6,0xc0392b,0,2.4,0,q);ball(.3,0xffd23f,1.5,2.8,0,q);zUse(q,'browse '+n.toLowerCase(),()=>pop(n+': fresh today!'),2.2)})}
+// ===== Zeta rework: textured homes, chimneys, smoke, real canals, fuller farms =====
+const zSea=[];let zWater;{const o=zO;
+// canals: moving water with stone banks and bridges
+zWater=zTex(128,(g,n)=>{g.fillStyle='#2b86ad';g.fillRect(0,0,n,n);g.strokeStyle='rgba(215,248,255,.55)';g.lineWidth=2;for(let i=0;i<30;i++){const x=Math.random()*n,y=Math.random()*n;g.beginPath();g.arc(x,y,8+Math.random()*8,.3,2);g.stroke()}});
+const wm=new T.MeshPhongMaterial({map:zWater,shininess:120,specular:0x99ccdd,transparent:true,opacity:.92}),flat=(geo,x,z,ry)=>{const u=geo.attributes.uv,p=geo.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/6,p.getY(i)/6);geo.rotateX(-Math.PI/2);const m=new T.Mesh(geo,wm);m.position.set(x,.08,z);m.rotation.y=ry;scene.add(m)},[cx,cz]=Z;
+flat(new T.RingGeometry(35,39,160),cx,cz,0);const banks=[],decks=[],gap=(a,r,w)=>Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))*r<w;
+for(let i=0;i<190;i++){const a=i/190*6.283;for(const r of[34.7,39.3])if(!ZWAY.some(([b,w])=>gap(a-b,r,w/2+.7))&&!(r>37&&ZOUT.some(b=>gap(a-b,r,2.6))))banks.push([cx+Math.sin(a)*r,cz+Math.cos(a)*r,a+1.5708])}
+for(const a of ZOUT){const sn=Math.sin(a),cs=Math.cos(a);let L=116;while(L<320&&land(cx+sn*L,cz+cs*L))L+=1;L+=4;zSea.push([a,L]);
+flat(new T.PlaneGeometry(4,L-37),cx+sn*(37+L)/2,cz+cs*(37+L)/2,a);
+for(let r=40;r<L-3;r+=1.4)for(const d of[-2.3,2.3])if(!ZRING.some(([R,w])=>Math.abs(r-R)<w/2+.7))banks.push([cx+sn*r+cs*d,cz+cs*r-sn*d,a+1.5708]);
+for(const[R,w]of ZRING)if(R>37)decks.push([cx+sn*R,cz+cs*R,a+1.5708,w,a])}
+for(const[b,w]of ZWAY)decks.push([cx+Math.sin(b)*37,cz+Math.cos(b)*37,b,w]);
+zMany(new T.BoxGeometry(1.35,.6,.6),zToon({color:0xaaa294}),banks,([x,z,a])=>{o.position.set(x,.3,z);o.rotation.y=a});
+zMany(new T.BoxGeometry(1,.12,5.6),zToon({color:0xf1e3bd}),decks,([x,z,a,w])=>{o.position.set(x,.13,z);o.rotation.y=a;o.scale.x=w});
+zMany(new T.BoxGeometry(.3,.8,5.6),zToon({color:0x7d7468}),decks.flatMap(([x,z,a,w])=>[-1,1].map(d=>[x+Math.cos(a)*d*(w/2+.15),z-Math.sin(a)*d*(w/2+.15),a])),([x,z,a])=>{o.position.set(x,.45,z);o.rotation.y=a});
+for(const p of ZPARK){const q=new T.Mesh(new T.CircleGeometry(4.2,32),wm);q.rotation.x=-Math.PI/2;q.position.set(cx+Math.sin(p)*92,.1,cz+Math.cos(p)*92);scene.add(q);
+for(let i=0;i<4;i++){const x=q.position.x+Math.sin(i*1.57)*5.4,z=q.position.z+Math.cos(i*1.57)*5.4;if(land(x,z)){const f=folk(['citizen','scholar','noble','merchant'][i],x,z,{line:'The pond is lovely today.'});f.act='line';f.dx=2;f.dz=1;f.t=i*7}}}
+for(let i=0;i<90;i++){const a=(i+.3)/90*6.283,r=[17,50,112][i%3],x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!land(x,z))continue;const f=folk(['citizen','merchant','farmer','noble','scholar'][i%5],x,z,{line:'Market day in Zeta!'});f.act='line';f.dx=Math.cos(a)*4;f.dz=-Math.sin(a)*4;f.t=i*2}
+// many more people on the outer streets
+for(let i=0;i<90;i++){const a=(i+.5)/90*6.283,r=[66,84,100][i%3],x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!land(x,z))continue;const p=folk(['citizen','merchant','farmer','scholar','noble'][i%5],x,z,{line:'The city keeps growing!'});p.act='line';p.dx=Math.cos(a)*5;p.dz=-Math.sin(a)*5;p.t=i*3}
+// farms: tilled soil, crops, fences, barns, windmill, hay and animals
+[[-134,30,0xe8c040],[-130,-34,0x6fbf4a],[132,30,0xf08020]].forEach(([dx,dz,crop],n)=>{const x0=cx+dx,z0=cz+dz,rows=[],posts=[];
+for(let i=0;i<9;i++)for(let j=0;j<18;j++){const x=x0-13+j*1.5,z=z0+10+i*1.6;if(land(x,z))rows.push([x,z])}
+zMany(new T.BoxGeometry(1.5,.12,1.1),zToon({color:0x7a5232}),rows,([x,z])=>{o.position.set(x,.08,z)});
+zMany(n===2?new T.SphereGeometry(.45,7,5):new T.ConeGeometry(.35,1.3,5),zToon({color:crop}),rows,([x,z])=>{o.position.set(x,n===2?.45:.7,z)});
+for(let i=0;i<=28;i++){posts.push([x0-14+i,z0+8.6]);posts.push([x0-14+i,z0+24.4])}
+zMany(new T.BoxGeometry(.22,1,.22),zToon({color:0x8a6238}),posts,([x,z])=>{o.position.set(x,.5,z)});
+const g=new T.Group();g.position.set(x0,0,z0);scene.add(g);box(7,4,5,0xb5453c,-10,2,-6,g);box(8,.6,6,0x6b3a2a,-10,4.3,-6,g);box(2,2.6,.2,0xf4e4c0,-10,1.3,-3.4,g);
+for(let i=0;i<5;i++)ball(.9,0xe3bd55,7+i%3*1.8,.8,-6+(i>2)*1.8,g);
+box(.2,2.2,.2,0x6b4a2a,0,1.1,17,g);box(1.8,.2,.2,0x6b4a2a,0,1.7,17,g);ball(.5,0xe3bd55,0,2.6,17,g);
+for(let i=0;i<7;i++){ball(.3,0xffffff,-4+i*1.3,.3,-1-i%3,g);ball(.16,0xf08020,-4+i*1.3,.65,-.75-i%3,g)}
+if(!n){box(2.6,7,2.6,0xf4e4c0,11,3.5,3,g);box(.3,9,.6,0x8a6238,11,7,4.5,g);box(9,.6,.3,0x8a6238,11,7,4.5,g)}
+for(let i=0;i<3;i++){const p=folk('farmer',x0-8+i*7,z0+6,{line:'Good harvest this year!'});p.act='line';p.dx=4;p.dz=0;p.t=i*4}})}
 function zTick(time){if(!player)return;const p=player.position;for(const{g}of ZT){const u=g.userData,o=g.position,d=Math.hypot(p.x-o.x,p.z-o.z);g.visible=d<90&&!u.got;
 if(geese.includes(g)&&d<4&&d>1.6){const x=o.x+(o.x-p.x)/d*.03,z=o.z+(o.z-p.z)/d*.03;if(land(x,z))o.set(x,0,z)}
 o.y=u.float>performance.now()?1.5+Math.sin(time*3)*.3:0;
@@ -1720,6 +1793,7 @@ if(u.roam){u.h=u.h||o.clone();o.x=u.h.x+Math.sin(time*.3)*u.roam;g.rotation.y=Ma
 if(u.guide&&d<5&&o.distanceTo(u.guide.position)>2.5)o.lerp(u.guide.position,.006)}
 if(fed>=3&&Math.hypot(p.x-fox.position.x,p.z-fox.position.z)>2){fox.position.lerp(p,.04);fox.position.y=0}
 if(orrery)orrery.rotation.y=time*.5;
+if(zWater)zWater.offset.set(time*.03,time*.05);
 if(serpent)serpent.children.forEach((c,i)=>{const a=time*.5-i*.12;c.position.set(p.x+Math.cos(a)*18,12+Math.sin(a*3)*2,p.z+Math.sin(a)*18)})}
 
 {const g=Q(3,795,372),m=talker('Friendly Golem',g[0],g[1],["Hello, small one. Golems of SunnFort like to talk.","Adventurers once called this island Paradise.","Sail north-east and you will reach Zerakia."]).g;
@@ -2510,7 +2584,7 @@ g.setTransform(k,0,0,k,W/2-world.cx*k,H/2-world.cz*k);drawGround(g,world.cx,worl
 // great walls and their towers, drawn on the world map
 if(world.k>=.12)for(const[pts,,col]of WALLS){g.strokeStyle='#'+col.toString(16).padStart(6,'0');g.lineWidth=4*u;g.beginPath();pts.forEach(p=>g.lineTo(...sc_(...p)));g.stroke();
 for(const p of pts){const[x,y]=sc_(...p);g.fillStyle='#cdbb97';g.fillRect(x-4*u,y-4*u,8*u,8*u);g.fillStyle=g.strokeStyle;g.fillRect(x-4*u,y-7*u,8*u,4*u)}}
-if(zMapArt&&world.k>=.2){const c=placeNamed('Zeta Kingdom').p,[x,y]=sc_(c[0]-74,c[1]-74);g.drawImage(zMapArt,x,y,148*k,148*k)}
+if(zMapArt&&world.k>=.2){const c=placeNamed('Zeta Kingdom').p,[x,y]=sc_(c[0]-116,c[1]-116);g.drawImage(zMapArt,x,y,232*k,232*k);g.strokeStyle='#4ba3c3';g.lineWidth=4*k;for(const[a,L]of zSea){g.beginPath();g.moveTo(...sc_(c[0]+Math.sin(a)*115,c[1]+Math.cos(a)*115));g.lineTo(...sc_(c[0]+Math.sin(a)*L,c[1]+Math.cos(a)*L));g.stroke()}}
 const touchUI=innerWidth<700||innerHeight<500?.9:1.12;drawLabels(g,sc_,world.k,W,H,u*touchUI);
 for(const m of marks()){const[x,y]=sc_(m.x,m.z);if(m.t==='dock'&&world.k<.8||m.t==='way0'&&world.k<.45)continue;drawMark(g,m.t,x,y,u*1.1,time)}
 for(const o of net.others.values())if(o.x<1500){const[x,y]=sc_(o.x,o.z);arrowAt(g,x,y,Math.PI-(o.g?o.g.rotation.y:0),u,'#2fa9ff')}
