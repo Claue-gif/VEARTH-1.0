@@ -2172,7 +2172,7 @@ $('char').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
 if(d.tab){tab=d.tab;$('char').scrollTop=0}else if('x'in d){closePanels();return}
 else if(d.stat){const c=xpCost();if(rpg.xp<c)return;const was=points();rpg.xp-=c;rpg[d.stat]++;hp=maxHP();sp=maxSP();mp=maxMP();sfx('fanfare');pop(`Level ${heroLv()}!`+(points()>was?' +3 tech points':''));saveRPG()}
 else if(d.unlock){const t=TECH.find(t=>t[1]===d.unlock);if(points()<t[5])return;rpg.unlocked.push(t[1]);saveRPG();sfx('chime')}
-else if(d.make){const [br,id,name,,cost]=TECH.find(t=>t[1]===d.make);if(!Object.entries(cost).every(([k,n])=>bag[k]>=n))return;for(const [k,n] of Object.entries(cost))bag[k]-=n;if(br==='Items'||br==='Fireworks')bag[id]++;else{rpg.owned.push(id);dress()}saveBag();saveRPG();sfx('fanfare');pop('Crafted '+name)}
+else if(d.make){const [br,id,name,,cost]=TECH.find(t=>t[1]===d.make);if(!Object.entries(cost).every(([k,n])=>bag[k]>=n))return;for(const [k,n] of Object.entries(cost))bag[k]-=n;if(br==='Fireworks')fwPick=id;if(br==='Items'||br==='Fireworks')bag[id]++;else{rpg.owned.push(id);dress()}saveBag();saveRPG();sfx('fanfare');pop('Crafted '+name)}
 openCharacter()};
 // ---- mini games ----
 let miniTimer=0;
@@ -2629,6 +2629,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #spells{position:fixed;right:10px;top:40%;display:flex;flex-direction:column;gap:6px;z-index:5}
 #spells button{min-width:0;width:150px;padding:6px;font-size:13px}
 body:not(.playing) #spells{display:none}
+@media (pointer:coarse){#spells{display:grid;grid-template-columns:100px 100px;gap:4px;right:auto;left:calc(50% - 150px);top:48px}#spells button{width:100px;padding:4px 2px;font-size:11px}body:not(.playing) #spells{display:none}}
 </style>`);
 $('play').textContent='⚔ Start Adventure';$('setb').textContent='⚙ Settings';$('multi').textContent='👥 Play with Friends';$('exit').textContent='✖ Exit';
 $('exit').insertAdjacentHTML('beforebegin','<button id="helpb">❔ How to Play</button>');
