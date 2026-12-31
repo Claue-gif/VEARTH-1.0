@@ -1265,14 +1265,14 @@ const at=n=>placeNamed(n).p;
 const VG=(a,b)=>{const v=at('Vandora Kingdom');return[v[0]+a*104,v[1]+b*104]};
 
 road(at('FrankFord Village'),Q(1,1700,420),Q(1,1785,620),at('Darden Kingdom'));road(at('Vandora Kingdom'),VG(1,0),Q(2,1180,430),Q(2,1400,300),at('Northern Watchtower'));
-road(at('Vandora Kingdom'),VG(0,-1),Q(2,860,300),Q(2,720,210));
+
 road(at('Zampira Port'),Q(2,720,940),at('Zeta Portal Hub'),Q(2,895,900),Q(2,895,875));
 road(at('Zeta Portal Hub'),at('Zeria Port'));road(at('Zeta Portal Hub'),at('Colosseum'),Q(2,960,1130),Q(2,900,1200),Q(4,830,30),Q(4,760,150),at('Talia Village'));
 road(at('Talia Village'),Q(4,420,240),Q(4,150,200),at('Kia Optima'),Q(2,400,1150),Q(2,500,1090),Q(2,575,940),at('Zampira Port'));
 // Bright Field's roads join every town, waystone and tower
 const RB=(...p)=>road(...p.map(q=>typeof q==='string'?at(q):q.length===2&&q.bf?BF(...q):q)),bf=(x,y)=>BF(x,y);
 RB(BF(624,134),BF(624,230),BF(678,355));RB('North Fields',[2,-258],'Windmill Fields');
-RB("O'Striso",BF(170,300),BF(250,360),BF(350,380),BF(455,372),BF(540,353));// the mountain pass
+
 // every track here follows one on the painted map
 {const gates={S:[CX,CZ+CR],E:[CX+CR,CZ],W:[CX-CR,CZ],N:[CX,CZ-CR],SE:[CX+Math.sin(Math.atan2(52,55))*CR,CZ+Math.cos(Math.atan2(52,55))*CR]};
 const trail=(...parts)=>road(...parts.flatMap(q=>typeof q!=='string'?[q]:gates[q]?[gates[q]]:q.includes(',')?GL(q):[at(q)]));
@@ -1409,6 +1409,8 @@ const vIn=seeThrough(new T.MeshToonMaterial({vertexColors:true,gradientMap:world
 const chunks=new Map(),GN=TOUCH?128:256,gplane=new T.PlaneGeometry(CH,CH);
 // the dungeon mountain behind Vandora's west gate
 {const[vx,vz]=Q(2,935,475);for(const[u,v,r,h]of[[-113,0,15,30],[-108,-19,13,22],[-108,19,13,23],[-126,-9,19,34],[-125,13,17,29]]){const x=vx+u,z=vz+v,k=Math.floor(x/CH)+'|'+Math.floor(z/CH);if(!chunkRocks.has(k))chunkRocks.set(k,[]);chunkRocks.get(k).push({kind:'dark',x,z,r,h});solid(x,z,r*1.3,r*1.3)}}
+// the dungeon mountain behind Vandora's north gate
+{const[vx,vz]=Q(2,935,475);for(const[u,v,r,h]of[[0,-113,15,32],[-19,-108,13,23],[19,-108,13,24],[-9,-127,19,38],[13,-126,17,33],[-34,-114,14,24],[34,-113,14,23],[-27,-133,17,30],[29,-134,18,32],[3,-148,21,44]]){const x=vx+u,z=vz+v,k=Math.floor(x/CH)+'|'+Math.floor(z/CH);if(!chunkRocks.has(k))chunkRocks.set(k,[]);chunkRocks.get(k).push({kind:'dark',x,z,r,h});solid(x,z,r*1.3,r*1.3)}}
 // the great peak of Vandora
 {const[x,z]=Q(2,1100,180);if(land(x,z,30)){const k=Math.floor(x/CH)+'|'+Math.floor(z/CH);if(!chunkRocks.has(k))chunkRocks.set(k,[]);chunkRocks.get(k).push({kind:'snow',x,z,r:30,h:52});solid(x,z,55,55)}}
 function instances(c,geo,list,place,shadow){if(!list.length)return null;const m=new T.InstancedMesh(geo,vIn,list.length);m.castShadow=!!shadow;list.forEach((v,i)=>{place(v,i);wo.updateMatrix();m.setMatrixAt(i,wo.matrix)});c.g.add(m);c.inst.push(m);return m}
@@ -1493,7 +1495,7 @@ for(let k=0;k<1400;k++){const a=k*2.39996,r=15+Math.sqrt(k/1400)*72,x=cx+Math.si
 for(const r of[18,34,53,73]){const n=Math.round(r*6.283/3.5);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*(r-2.4),z=cz+Math.cos(a)*(r-2.4);if(Math.abs(x-cx)<6||Math.abs(z-cz)<6||!dry(x,z,1))continue;if(k%6===0)tree(x,z,.85+(k%3)*.2);else if(k%9===4)bench(x,z,a)}}
 // cobbled roads and lamps
 for(const r of[18,34,53,73]){const n=Math.round(r*6.283/3.5);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!dry(x,z,1))continue;bx('cob',3.8,.1,4,x,.05,z,a);if(k%5===2)lamp(cx+Math.sin(a)*(r+2.2),cz+Math.cos(a)*(r+2.2))}}
-for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]])for(let r=17;r<(a<0?R-1:R+8);r+=3){if(a<0&&r>R-2)continue;const x=cx+a*r,z=cz+b*r;if(!dry(x,z,1))continue;bx('cob',a?3.1:7,.12,a?7:3.1,x,.07,z);if(Math.round(r-17)%9===0)for(const q of[-4,4])lamp(x+b*q,z+a*q)}
+for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]])for(let r=17;r<(a<0||b<0?R-1:R+8);r+=3){if((a<0||b<0)&&r>R-2)continue;const x=cx+a*r,z=cz+b*r;if(!dry(x,z,1))continue;bx('cob',a?3.1:7,.12,a?7:3.1,x,.07,z);if(Math.round(r-17)%9===0)for(const q of[-4,4])lamp(x+b*q,z+a*q)}
 // stone footing edge wherever the city meets the sea
 for(let k=0;k<260;k++){const a=k/260*6.283,x=cx+Math.sin(a)*96.5,z=cz+Math.cos(a)*96.5;if(coast(x,z)>=.5)continue;bx('black',2.5,1.1,1.6,x,.3,z,a);bx('stone',2.5,.3,2,x,.95,z,a)}
 // three long, strong docks facing open water
@@ -1661,7 +1663,7 @@ const duel=(role,x,z,size,mat,line)=>[0,1].forEach(i=>{const d=i?-1:1,p=folk(rol
 const stroll=(role,x,z,dx,dz,line)=>{if(!land(x,z))return;const p=folk(role,x,z,{line});p.act='line';p.dx=dx;p.dz=dz};
 for(let i=0;i<150;i++){const r=[18,34,53,73][i%4],a=i*2.39996;stroll(ROLES.vandora[i%ROLES.vandora.length],cx+Math.sin(a)*r,cz+Math.cos(a)*r,Math.cos(a)*5,-Math.sin(a)*5,TALK.vandora[i%TALK.vandora.length])}
 for(const[u,v]of[[0,1],[1,0],[0,-1],[-1,0]]){for(let r=24;r<90;r+=12)stroll('guard',cx+u*r+v*1.5,cz+v*r+u*1.5,u*5,v*5,'All clear on this road.');
-if(u>=0)if(u>=0)for(const q of[-4,4])stroll('guard',cx+u*94+v*q,cz+v*94+u*q,0,0,'Welcome to Vandora. Behave inside the walls.')}
+if(u>=0)if(u>=0)for(const q of[-4,4])stroll('guard',cx+u*94+v*q*(v<0?2.2:1),cz+v*94+u*q,0,0,'Welcome to Vandora. Behave inside the walls.')}
 // people at the barracks, smithies and black market
 for(const[u,v,type]of VLOTS){const x=cx+u,z=cz+v;if(!dry(x,z,5))continue;
 if(type==='vanguard'||type==='archer'){for(let j=0;j<6;j++){const p=folk('guard',x-3.75+j*1.5,z+1.8,{ry:0,line:type==='archer'?'Archers, eyes on the mountains!':'Vanguards hold the line.'});if(type==='archer'){const b=new T.Mesh(new T.TorusGeometry(.45,.04,5,10,Math.PI),wood);b.position.set(0,-.6,.3);b.rotation.y=Math.PI/2;p.arms[0].add(b)}}}
@@ -2218,7 +2220,7 @@ return{i,type,k,g,home:[x,z],x,z,hp:k.hp,back:0,cd:0,flash:0,fill,under,dead:fal
 function showMob(m){m.g.visible=!m.dead;const f=Math.max(.001,m.hp/m.k.hp);m.fill.scale.set(1.24*f,.11,1);m.fill.center.set(.5/f,.5);m.fill.visible=m.under.visible=m.hp<m.k.hp}
 mobs.forEach(showMob);
 function killed(i){const m=mobs[i];if(!m)return;m.dead=true;m.hp=0;showMob(m);chips(m.x,m.z,0xffffff);
-if(mode==='game'&&player&&Math.hypot(m.x-player.position.x,m.z-player.position.z)<26){const n=1+(has('bg1')?1:0)+(m.type==='eagle'?2:m.type==='demon'?5:0),before=rpg.xp;rpg.xp+=m.k.xp;bag[m.k.drop]+=n;saveBag();saveRPG();pop(`+${m.k.xp} EXP  +${n} ${MATNAMES[m.k.drop]}`);if(before<xpCost()&&rpg.xp>=xpCost())sfx('pick')}}
+if(mode==='game'&&player&&Math.hypot(m.x-player.position.x,m.z-player.position.z)<26){const n=1+(m.k.bonus||0)+(has('bg1')?1:0)+(m.type==='eagle'?2:m.type==='demon'?5:0),before=rpg.xp;rpg.xp+=m.k.xp;bag[m.k.drop]+=n;saveBag();saveRPG();pop(`+${m.k.xp} EXP  +${n} ${MATNAMES[m.k.drop]}`);if(before<xpCost()&&rpg.xp>=xpCost())sfx('pick')}}
 // the host (or a solo player) runs the monsters
 function hurtMob(i,d){const m=mobs[i];if(!m||m.dead)return;m.flash=.18;if(online()&&!net.host){net.conns.forEach(c=>c.open&&c.send({t:'hit',i,d}));return}
 m.hp-=d;m.angry=performance.now()+8000;if(m.hp<=0){m.back=performance.now()+m.k.back*1000;killed(i);if(online())send({t:'die',i})}else showMob(m)}
@@ -2868,13 +2870,18 @@ if(dd<7&&hp>0){pop('You were crushed under a Mountain Golem!');faint();break}}
 if(wob>.45)shakeCam((wob-.45)*.25)};
 let deerAt=0;const fun1=fun;
 fun=t=>{fun1(t);const dt=Math.min(.05,Math.max(0,t-deerAt));deerAt=t;if(!player)return;for(const d of deer){const o=d.g.position,p=player.position,dist=Math.hypot(o.x-p.x,o.z-p.z);d.g.visible=dist<90;if(!d.g.visible)continue;const flee=dist<9;if(flee)d.a=Math.atan2(o.x-p.x,o.z-p.z);else if(Math.hypot(o.x-d.home[0],o.z-d.home[1])>8)d.a=Math.atan2(d.home[0]-o.x,d.home[1]-o.z);else d.a+=Math.sin(t*.4+d.home[0])*dt;const v=(flee?6:.8)*dt,x=o.x+Math.sin(d.a)*v,z=o.z+Math.cos(d.a)*v;if(free(x,z)){o.x=x;o.z=z}else d.a+=1.5;d.g.rotation.y=d.a}};
-const doors=[['Echo Cave',[405,215],0],['Frostfang Cave',[395,420],0],['Dungeon of the Ridge',[440,290],1],['Sunken Dungeon',[345,480],1]].map(([name,p,level])=>{
+const doors=[['Echo Cave',[524,172],0],['Frostfang Cave',[456,436],0],['Dungeon of the Ridge',[462,298],1],['Sunken Dungeon',[492,544],1]].map(([name,p,level])=>{
 const[x,z]=spot(...BF(...p)),g=new T.Group(),stone=level?0x4b3f5c:0x6f747b;[-1.6,1.6].forEach(a=>box(.9,3,1.2,stone,a,1.5,0,g));box(4.2,.9,1.3,stone,0,3.4,0,g);box(2.3,2.8,.3,0x07050a,0,1.4,-.4,g);if(level)[-1.6,1.6].forEach(a=>cone(.22,.7,0xff8a2a,a,4.2,0,6,g));g.position.set(x,0,z);scene.add(g);label(name,g,5,level?'#e3c8ff':'#ffe9a8');return{name,level,x,z}});
 // Vandora's west gate is the dungeon gate
 {const v=placeNamed('Vandora Kingdom').p,x=v[0]-90,z=v[1],g=new T.Group(),stone=0x35323c;
 [-2.9,2.9].forEach(a=>box(1.6,4.6,1.8,stone,a,2.3,0,g));box(7.4,1.4,1.9,stone,0,5.3,0,g);box(4.4,4.6,.4,0x07050a,0,2.3,-.4,g);box(9,7,2,0x1d1c22,0,3.5,-1.8,g);
 for(const a of[-2.9,2.9]){const f=new T.Mesh(new T.SphereGeometry(.35,8,6),new T.MeshBasicMaterial({color:0xff7a1a}));f.position.set(a,3.8,1.1);g.add(f)}
 g.position.set(x,0,z);g.rotation.y=Math.PI/2;g.scale.setScalar(1.35);scene.add(g);solid(x-2,z,3,12);doors.push({name:'Vandora Dungeon',x:x+2.5,z,level:1});boardSign('Vandora Dungeon',x+6,z+5.5)}
+// and so is the north gate, set into the foot of the mountain
+{const v=placeNamed('Vandora Kingdom').p,x=v[0],z=v[1]-90,g=new T.Group(),stone=0x35323c;
+[-2.9,2.9].forEach(a=>box(1.6,4.6,1.8,stone,a,2.3,0,g));box(7.4,1.4,1.9,stone,0,5.3,0,g);box(4.4,4.6,.4,0x07050a,0,2.3,-.4,g);box(9,7,2,0x1d1c22,0,3.5,-1.8,g);
+for(const a of[-2.9,2.9]){const f=new T.Mesh(new T.SphereGeometry(.35,8,6),new T.MeshBasicMaterial({color:0xff7a1a}));f.position.set(a,3.8,1.1);g.add(f)}
+g.position.set(x,0,z);g.scale.setScalar(1.35);scene.add(g);solid(x,z-2,12,3);doors.push({name:'Vandora North Dungeon',x,z:z+2.5,level:1});boardSign('Vandora North Dungeon',x+7,z+6)}
 let wayBack=null;const nearest1=nearest;
 nearest=()=>{const p=player.position;
 if(p.x>1500&&wayBack){const exit=portals.find(o=>o.level===wayBack.level&&o.ch===(wayBack.level?'U':'E'));if(Math.hypot(p.x-exit.x,p.z-exit.z)<2)return['return to '+wayBack.name,()=>{p.set(wayBack.x,0,wayBack.z+1.8);wayBack=null}]}
@@ -2897,7 +2904,7 @@ const pines=poly('125,205 230,165 330,155 410,160 375,220 340,295 322,390 325,48
 let seed=4121;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const north=z=>z<-250;
 // keep clear of anything the player needs to reach
-const keep=[...mobs.map(m=>m.home),...doors.map(d=>[d.x,d.z]),...portals.map(p=>[p.x,p.z]),...nodeSpots.map(o=>[o.x,o.z]),...FOLK.map(f=>[f.g.position.x,f.g.position.z])];
+const keep=[...mobs.map(m=>m.home).filter(([x,z])=>!inPoly(x,z,range)),...doors.map(d=>[d.x,d.z]),...portals.map(p=>[p.x,p.z]),...nodeSpots.map(o=>[o.x,o.z]),...FOLK.map(f=>[f.g.position.x,f.g.position.z])];
 const busy_=(x,z,m)=>keep.some(([a,b])=>Math.abs(a-x)<m&&Math.abs(b-z)<m);
 const open=(x,z,r)=>north(z)&&dry(x,z,3)&&!nearRoad(x,z,r+2.4)&&!nearPlace(x,z,r+2)&&!nearPier(x,z,r)&&!busy_(x,z,r+3)&&riverDist(x,z)>r+2&&Math.hypot(x-HILL[0],z-HILL[1])>r+17;
 function fell(t){t.gone=true;t.back=0;removeSolid(t.solid);const a=chunkTrees.get(ckey(t.x,t.z));if(a)a.splice(a.indexOf(t),1)}
@@ -2910,11 +2917,32 @@ const up=(pz-z0)/(z1-z0),r=8+R()*4,h0=24+R()*20+(up<.5?8:0),h=nearRoad(px,pz,r+1
 const rock={x:px,z:pz,r,h,kind:up<.42?'peaksnow':'peak'};rockList.push(rock);into(chunkRocks,px,pz,rock);solid(px,pz,r*1.25,r*1.25);
 let t;while((t=treeNear(px,pz,r*.9)))fell(t)}
 // --- woods ---
-const grow=(x,z,k)=>{if(north(z)&&treeOk(x,z)&&!busy_(x,z,2.5)&&!treeNear(x,z,3.2))plant(x,z,k)};
-{const[a,b,c,d]=boxOf(pines);for(let z=c;z<d;z+=5.2)for(let x=a;x<b;x+=5.2){const px=x+R()*3.6-1.8,pz=z+R()*3.6-1.8;if(inPoly(px,pz,pines))grow(px,pz,'pine')}}
+const grow=(x,z,k)=>{if(north(z)&&treeOk(x,z)&&!busy_(x,z,2.5)&&!treeNear(x,z,2.3))plant(x,z,k)};
+{const[a,b,c,d]=boxOf(pines);for(let z=c;z<d;z+=3.5)for(let x=a;x<b;x+=3.5){const px=x+R()*2-1,pz=z+R()*2-1;if(inPoly(px,pz,pines))grow(px,pz,'pine')}}
 for(const[px,py,rx,ry]of[[628,160,48,30],[678,185,26,20],[462,285,30,40],[470,230,24,28],[865,385,52,42],[825,520,60,48],[765,565,45,30],[490,575,48,32],[655,575,30,22],[440,615,35,18],[600,120,24,18]]){
 const c=W(px,py),e=W(px+rx,py),f=W(px,py+ry),w=Math.hypot(e[0]-c[0],e[1]-c[1]),d=Math.hypot(f[0]-c[0],f[1]-c[1]);
-for(let z=-d;z<d;z+=5.4)for(let x=-w;x<w;x+=5.4)if((x/w)**2+(z/d)**2<1-R()*.3)grow(c[0]+x+R()*3-1.5,c[1]+z+R()*3-1.5,'round')}
+for(let z=-d;z<d;z+=3.9)for(let x=-w;x<w;x+=3.9)if((x/w)**2+(z/d)**2<1-R()*.3)grow(c[0]+x+R()*3-1.5,c[1]+z+R()*3-1.5,'round')}
+// --- forest life: deer, boars, bears, mini bosses and two great bosses ---
+Object.assign(KINDS,{
+tusker:{name:'Old Tusker (mini boss)',hp:320,dmg:20,xp:160,sp:4,r:1.5,drop:'hide',bonus:4,back:180},
+ironclaw:{name:'Ironclaw (mini boss)',hp:420,dmg:26,xp:220,sp:3.2,r:1.7,drop:'hide',bonus:5,back:200},
+mosshide:{name:'Mosshide Golem (mini boss)',hp:480,dmg:28,xp:240,sp:2,r:1.6,drop:'core',bonus:4,back:220},
+pale:{name:'Pale Stalker (mini boss)',hp:360,dmg:24,xp:190,sp:3.8,r:1.1,drop:'cloth',bonus:5,back:180},
+thorn:{name:'Thornmane, King of the Forest (BOSS)',hp:1500,dmg:36,xp:900,sp:3.4,r:2.6,drop:'hide',bonus:14,back:420},
+colossus:{name:'Stoneheart, Ridge Colossus (BOSS)',hp:1800,dmg:40,xp:1100,sp:2.2,r:2.6,drop:'core',bonus:12,back:420}});
+const LOOK={boar:['boar',1,1.5],bear:['bear',1,2.4],tusker:['boar',2.1,3.2],ironclaw:['bear',1.8,4.2],mosshide:['golem',1.25,4.2],pale:['ghoul',1.7,4.3],thorn:['bear',3,7],colossus:['golem',2.4,8]};
+function beast(type,p){const[base,sc,top]=LOOK[type],k=KINDS[type],[x,z]=spot(...p),g=new T.Group(),inner=base==='bear'?bearBody():body(base);inner.scale.setScalar(sc);g.add(inner);g.position.set(x,0,z);scene.add(g);
+const mk=(c,o)=>{const s=new T.Sprite(new T.SpriteMaterial({color:c,depthTest:false}));s.position.y=top;s.renderOrder=o;g.add(s);return s},under=mk(0x201418,5),fill=mk(0xff5a5a,6);under.scale.set(1.3,.16,1);
+if(k.bonus)label(k.name,g,top+1,'#ffb8a8');const m={i:mobs.length,type,k,g,home:[x,z],x,z,hp:k.hp,back:0,cd:0,flash:0,fill,under,dead:false};mobs.push(m);showMob(m);return m}
+const clearing=(x,z,r)=>{let t;while((t=treeNear(x,z,r)))fell(t)};
+const bosses=[['thorn',[235,285],11],['colossus',[505,350],10],['tusker',[250,215],6],['ironclaw',[255,420],7],['mosshide',[850,400],6],['pale',[465,590],6]].map(([type,p,r])=>{let[x,z]=W(...p);
+search:for(let d=0;d<50;d+=3)for(let a=0;a<6.3;a+=.5){const u=x+Math.cos(a)*d,v=z+Math.sin(a)*d;if(dry(u,v,6)&&!nearRoad(u,v,8)&&!nearPlace(u,v,10)&&!inPoly(u,v,range)){x=u;z=v;break search}}
+clearing(x,z,r);return beast(type,[x,z])});
+const wild=()=>{for(let i=0;i<400;i++){const x=-340+R()*560,z=-640+R()*390;if(regionAt(x,z)==='Bright Field'&&dry(x,z,3)&&!nearRoad(x,z,7)&&!nearPlace(x,z,10)&&!inPoly(x,z,range)&&treeNear(x,z,9)&&free(x,z))return[x,z]}return null};
+for(let i=0;i<24;i++){const p=wild();if(p)beast('boar',p)}
+for(let i=0;i<16;i++){const p=wild();if(p)beast('bear',p)}
+for(let i=0;i<40;i++){const p=wild();if(!p)continue;const g=new T.Group();box(.5,.55,1.2,0xb07a45,0,1,0,g);box(.22,.7,.22,0xb07a45,0,1.45,.6,g);box(.32,.3,.5,0xc08a52,0,1.85,.75,g);[-.12,.12].forEach(a=>cone(.05,.55,0xf0e2c0,a,2.25,.65,5,g).rotation.z=-a*3);[-.18,.18].forEach(a=>[-.45,.45].forEach(b=>box(.1,.75,.1,0x6b4527,a,.37,b,g)));g.position.set(p[0],0,p[1]);scene.add(g);deer.push({g,home:p,a:R()*6})}
+window.NBB=bosses;
 // --- rolling hills ---
 const hills=[];
 for(const[px,py,s]of[[568,243,22],[615,230,26],[652,247,17],[505,412,19],[548,402,24],[598,420,20],[668,468,14],[640,478,10],[520,125,11],[742,330,13]]){const[cx,cz]=W(px,py);
@@ -2929,7 +2957,7 @@ for(const k in list){const im=new T.InstancedMesh(DECO[k],vIn,list[k].length);im
 const onHill=(x,z,m=0)=>hills.some(h=>Math.hypot(x-h.x,z-h.z)<h.r+m);
 // --- standing stones ---
 {const[cx,cz]=W(700,405),sm=new T.MeshToonMaterial({color:0x8d8a99,gradientMap:worldRamp});
-window.NB={hills,stones:[cx,cz]};
+window.NB={hills,stones:[cx,cz],range,pines,W};
 [[0,0,7],[-9,3,5],[8,-4,5.5],[-4,-9,4.5],[10,7,4],[-11,-6,3.6],[3,10,4.2]].forEach(([a,b,h])=>{const x=cx+a*1.4,z=cz+b*1.4;if(!open(x,z,1.5))return;const m=new T.Mesh(new T.CylinderGeometry(.55,1.25,h,6),sm);m.position.set(x,h/2-.2,z);m.rotation.set(R()*.14-.07,R()*3,R()*.14-.07);m.castShadow=true;scene.add(m);solid(x,z,2,2)})}
 // --- golden meadows, flowers and grass, painted and planted like the south ---
 const gold=[[530,292,34,18],[500,305,30,16],[560,340,70,35],[690,300,55,30],[760,400,45,40],[610,455,60,30],[500,470,35,25],[720,245,30,18],[540,180,40,25],[660,360,40,25]].map(([px,py,rx,ry])=>{const c=W(px,py),e=W(px+rx,py),f=W(px,py+ry);return[c[0],c[1],Math.hypot(e[0]-c[0],e[1]-c[1]),Math.hypot(f[0]-c[0],f[1]-c[1])]});
