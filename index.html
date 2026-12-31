@@ -148,7 +148,8 @@ for(let j=0;j<MH;j++){const z=(j*2+1-674)/.6-120;if(z<PZ0+14||z>PZ1)continue;for
 function field(x,z){const mx=(x*.6+2163)/2-.5,mz=((z+120)*.6+674)/2-.5,i=Math.floor(mx),j=Math.floor(mz);if(i<0||j<0||i>=MW-1||j>=MH-1)return 0;
 const fx=mx-i,fz=mz-j,k=j*MW+i;return(mask[k]*(1-fx)+mask[k+1]*fx)*(1-fz)+(mask[k+MW]*(1-fx)+mask[k+MW+1]*fx)*fz}
 // how "land" a spot is: over .5 you can stand on it
-function shore(x,z){const old=()=>field(x+Math.sin(z*.19)*1.3+Math.sin(z*.061+x*.047)*1.6,z+Math.sin(x*.17)*1.3+Math.sin(x*.053-z*.043)*1.6);
+function shore(x,z){return Math.hypot(x+670,z+768)<97?1:coast(x,z)}
+function coast(x,z){const old=()=>field(x+Math.sin(z*.19)*1.3+Math.sin(z*.061+x*.047)*1.6,z+Math.sin(x*.17)*1.3+Math.sin(x*.053-z*.043)*1.6);
 if(x>PX0&&x<PX1&&z>PZ0&&z<PZ1){const v=Math.max(0,Math.min(1,.5+(coastAt(x,z)+Math.sin(x*.41+z*.23)*.45+Math.sin(z*.37-x*.19)*.4)/8));if(z<PZ0+24){const t=(z-PZ0)/24;return old()*(1-t)+v*t}return v}return old()}
 const land=(x,z)=>shore(x,z)>=.5;
 // ---- collisions, kept in a grid so a world this big stays quick ----
@@ -1259,10 +1260,10 @@ for(const [n,...dirs] of[["O'Striso",-.95,-2.2],["O'Strissa",2.45,-2.45],["O'Her
 // ---- roads ----
 const ROADS=[];const road=(...pts)=>{for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i];ROADS.push([a,b,c,d])}};
 const at=n=>placeNamed(n).p;
-road(at('Vandora Kingdom'),at('Vandora Coastal Port'));road(at('Vandora Kingdom'),at('Vandora Lake Dock'));
-road(at('FrankFord Village'),Q(1,1700,420),Q(1,1785,620),at('Darden Kingdom'),Q(2,120,745),Q(2,330,700),at('Yggdrasil'),Q(2,640,560),Q(2,790,520),at('Vandora Kingdom'),Q(2,1180,430),Q(2,1400,300),at('Northern Watchtower'));
-road(Q(2,330,700),Q(2,420,560),Q(2,420,420),Q(2,300,250),Q(2,100,200),Q(1,1900,230),Q(1,1880,420),Q(1,1785,620));
-road(at('Vandora Kingdom'),Q(2,900,420),Q(2,860,300),Q(2,720,210),Q(2,300,250));
+const VG=(a,b)=>{const v=at('Vandora Kingdom');return[v[0]+a*104,v[1]+b*104]};
+
+road(at('FrankFord Village'),Q(1,1700,420),Q(1,1785,620),at('Darden Kingdom'));road(at('Vandora Kingdom'),VG(1,0),Q(2,1180,430),Q(2,1400,300),at('Northern Watchtower'));
+road(at('Vandora Kingdom'),VG(0,-1),Q(2,860,300),Q(2,720,210));
 road(at('Zampira Port'),Q(2,720,940),at('Zeta Portal Hub'),Q(2,895,900),Q(2,895,875));
 road(at('Zeta Portal Hub'),at('Zeria Port'));road(at('Zeta Portal Hub'),at('Colosseum'),Q(2,960,1130),Q(2,900,1200),Q(4,830,30),Q(4,760,150),at('Talia Village'));
 road(at('Talia Village'),Q(4,420,240),Q(4,150,200),at('Kia Optima'),Q(2,400,1150),Q(2,500,1090),Q(2,575,940),at('Zampira Port'));
@@ -1319,7 +1320,7 @@ function gridTree(t){const k=gkey(Math.floor(t.x/8),Math.floor(t.z/8));let a=tre
 trees.forEach(gridTree);
 function treeNear(x,z,r){for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){const a=treeGrid.get(gkey(i,j));if(a)for(const t of a)if(!t.gone&&Math.hypot(t.x-x,t.z-z)<r)return t}return null}
 const wo=new T.Object3D();
-function wset(k){const a=this.at;if(!a)return;wo.position.set(this.x,0,this.z);wo.rotation.set(0,this.i*1.7,0);wo.scale.setScalar(Math.max(.0001,this.size*k));wo.updateMatrix();a[0].setMatrixAt(a[1],wo.matrix);a[0].instanceMatrix.needsUpdate=true}
+function wset(k){const a=this.at;if(!a)return;wo.position.set(this.x,0,this.z);wo.rotation.set(0,this.i*1.7,0);{const q=Math.max(.0001,this.size*k);wo.scale.set(q,q*(this.tall||1),q)}wo.updateMatrix();a[0].setMatrixAt(a[1],wo.matrix);a[0].instanceMatrix.needsUpdate=true}
 // ---- Bright Field's woods, the river and its bridges, placed from the new painted map ----
 const PIC=(px,py)=>[(px-648)*.58,-120+(py-350)*.58];
 const oval_=(px,py,rx,ry)=>Array.from({length:11},(_,i)=>{const a=i/11*6.283;return PIC(px+Math.cos(a)*rx*(1+.18*Math.sin(i*2.3)),py+Math.sin(a)*ry*(1+.15*Math.cos(i*3.1)))});
@@ -1332,9 +1333,9 @@ const inField=(x,z,m=0)=>FIELDS.some(([a,b,e,f])=>x>a-m&&x<e+m&&z>b-m&&z<f+m);
 {let q=9173;const r=()=>(q=(q*48271)%2147483647)/2147483647;const made=[];
 for(let i=0;i<900&&made.length<120;i++){const x=-230+r()*480,z=-350+r()*480;if(!land(x,z)||inOld(x,z)||inField(x,z,7)||riverDist(x,z)<9||nearPlace(x,z,9)||made.some(([a,b])=>Math.hypot(a-x,b-z)<19))continue;made.push([x,z]);
 const R=4+r()*7,k=r()<.45?'pine':'round';FORESTS.push([k,4.6+r()*1.6,Array.from({length:9},(_,j)=>{const a=j/9*6.283,d=R*(.65+r()*.6);return[x+Math.cos(a)*d*1.3,z+Math.sin(a)*d]})])}}
-function plant(x,z,kind){const t={x,z,i:trees.length,kind,size:.85+wr()*.5,gone:false,hp:0,back:0,at:null,solid:solid(x,z,.7,.7),set:wset};trees.push(t);gridTree(t);into(chunkTrees,x,z,t)}
+function plant(x,z,kind){const t={x,z,i:trees.length,kind,size:.85+wr()*.5,gone:false,hp:0,back:0,at:null,solid:solid(x,z,.7,.7),set:wset};if(Math.hypot(x+670,z+768)<360||regionAt(x,z)==='Veyndarh'){t.size*=1.6;t.tall=1.7}trees.push(t);gridTree(t);into(chunkTrees,x,z,t)}
 const treeOk=(x,z)=>!inOld(x,z)&&Math.hypot(x-HILL[0],z-HILL[1])>17&&riverDist(x,z)>5&&dry(x,z,2.2)&&!nearRoad(x,z,3.6)&&!nearPlace(x,z,3)&&!nearPier(x,z,2)&&!hit(x,z,.9);
-for(const [kind,sp,p] of FORESTS){const [a,b,c,d]=boxOf(p);for(let z=c;z<d;z+=sp)for(let x=a;x<b;x+=sp){const px=x+(wr()-.5)*sp*.8,pz=z+(wr()-.5)*sp*.8;if(inPoly(px,pz,p)&&treeOk(px,pz))plant(px,pz,kind)}}
+for(let [kind,sp,p] of FORESTS){sp*=.78;const [a,b,c,d]=boxOf(p);for(let z=c;z<d;z+=sp)for(let x=a;x<b;x+=sp){const px=x+(wr()-.5)*sp*.8,pz=z+(wr()-.5)*sp*.8;if(inPoly(px,pz,p)&&treeOk(px,pz))plant(px,pz,kind)}}
 // lone trees everywhere else
 for(let z=-1220;z<1100;z+=27)for(let x=-3550;x<380;x+=27){const px=x+wr()*22,pz=z+wr()*22,pickr=wr();if(!land(px,pz)||!treeOk(px,pz))continue;const rg=regionAt(px,pz);if(rg==='Gates of Heaven'||pickr>.6)continue;
 plant(px,pz,snowy(px,pz)?'snow':rg==='Veyndarh'||(rg==='Bright Field'&&pickr<.3)?'pine':rg==='SunnFort'&&pickr<.15?'gold':'round')}
@@ -1404,8 +1405,10 @@ drift:paint([[S,0xf4f8ff,0,0,0,1,.14,.75]]),
 wheat:paint([[c7,0xe7c14a,0,.42,0,.13,.85,.13],[c7,0xf0d060,.25,.35,.2,.11,.7,.11],[c7,0xd9b23f,-.2,.34,.22,.11,.68,.11]])};
 const vIn=seeThrough(new T.MeshToonMaterial({vertexColors:true,gradientMap:worldRamp}));
 const chunks=new Map(),GN=TOUCH?128:256,gplane=new T.PlaneGeometry(CH,CH);
+// the dungeon mountain behind Vandora's west gate
+{const[vx,vz]=Q(2,935,475);for(const[u,v,r,h]of[[-113,0,15,30],[-108,-19,13,22],[-108,19,13,23],[-126,-9,19,34],[-125,13,17,29]]){const x=vx+u,z=vz+v,k=Math.floor(x/CH)+'|'+Math.floor(z/CH);if(!chunkRocks.has(k))chunkRocks.set(k,[]);chunkRocks.get(k).push({kind:'dark',x,z,r,h});solid(x,z,r*1.3,r*1.3)}}
 // the great peak of Vandora
-{const[x,z]=Q(2,1100,180);if(land(x,z,30)){const k=Math.floor(x/CH)+'|'+Math.floor(z/CH);if(!chunkRocks.has(k))chunkRocks.set(k,[]);chunkRocks.get(k).push({kind:'snow',x,z,r:45,h:170});solid(x,z,55,55)}}
+{const[x,z]=Q(2,1100,180);if(land(x,z,30)){const k=Math.floor(x/CH)+'|'+Math.floor(z/CH);if(!chunkRocks.has(k))chunkRocks.set(k,[]);chunkRocks.get(k).push({kind:'snow',x,z,r:30,h:52});solid(x,z,55,55)}}
 function instances(c,geo,list,place,shadow){if(!list.length)return null;const m=new T.InstancedMesh(geo,vIn,list.length);m.castShadow=!!shadow;list.forEach((v,i)=>{place(v,i);wo.updateMatrix();m.setMatrixAt(i,wo.matrix)});c.g.add(m);c.inst.push(m);return m}
 function buildChunk(i,j){const key=i+'|'+j,x0=i*CH,z0=j*CH,c={i,j,g:new T.Group(),inst:[],trees:chunkTrees.get(key)||[],own:[]};chunks.set(key,c);
 let has=false;{const [a,b]=toCell(x0,z0);for(let y=Math.floor(b)-2;y<b+CH*.3+2&&!has;y++)for(let x=Math.floor(a)-2;x<a+CH*.3+2;x++)if(x>=0&&y>=0&&x<MW&&y<MH&&mask[y*MW+x]){has=true;break}}
@@ -1442,6 +1445,7 @@ function boardSign(text,x,z){sb(.16,1.8,.16,WOOD,x,.9,z);sb(1.6,.6,.12,0xb98a55,
 const VCAMPS=[[44,44],[-44,-44]],VMARKET=[-40,40];
 const VFOOD={food:['Poisonous Food',50,'Eat it if you dare. Locals call it lunch.'],water:['Undrinkable Water',80,'It is drinkable! Just not by you.'],black:['Mystery Crate',500,'No refunds. No questions. You never saw me.'],glacier:['Glacier Water',1200,'Premium water, straight from the glacier.']};
 const VLOTS=[[24,62,'vanguard'],[-24,-62,'vanguard'],[45,-45,'archer'],[62,22,'archer'],[-22,62,'smith'],[22,-62,'smith'],[-62,22,'black']];
+const VDOCKS=[];
 function ringWall(cx,cz,r,h,col,roof,gap){const n=Math.round(r*2*Math.PI/2.4);for(let k=0;k<n;k++){const a=k/n*Math.PI*2,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(Math.abs(x-cx)<gap||Math.abs(z-cz)<gap||!dry(x,z,.8)||nearRoad(x,z,4)||nearPier(x,z,2))continue;sb(2.5,h,.9,col,x,h/2,z,a);if(k%3===0)sb(.8,.5,1,col,x,h+.25,z,a);solid(x,z,1.7,1.7)}
 [0,1,2,3].forEach(q=>[-1,1].forEach(s=>{const a=q*Math.PI/2+s*Math.asin((gap+.4)/r),x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!dry(x,z,.8))return;cyl(.9,1.05,h+1.6,col,x,(h+1.6)/2,z);sc(1.25,1.4,roof,x,h+2.3,z);solid(x,z,1.8,1.8)}))}
 function pierModel(d){const p=d.pier,ry=Math.atan2(p.ux,p.uz);for(let t=-1;t<p.len;t+=.8)sb(3.4,.16,.7,(t*10|0)%16<8?0xa9763f:0x8a6337,p.x+p.ux*t,.08,p.z+p.uz*t,ry);
@@ -1480,18 +1484,29 @@ const flag=(x,y,z,ry=0)=>{bx('cloth',1.3,3,.12,x,y,z,ry);bx('gold',.5,.5,.16,x,y
 // move any building that would land in the water to a free dry spot
 const ok=(u,v,me)=>dry(cx+u,cz+v,8)&&Math.abs(u)>11&&Math.abs(v)>11&&[...VLOTS,...VCAMPS,VMARKET].every(q=>q===me||Math.hypot(u-q[0],v-q[1])>(VCAMPS.includes(q)?23:16));
 for(const l of VLOTS){if(ok(l[0],l[1],l))continue;search:for(const r of[64,46,76])for(let a=0;a<6.283;a+=.1){const u=Math.sin(a)*r,v=Math.cos(a)*r;if(ok(u,v,l)){l[0]=u;l[1]=v;break search}}}
-const smoke=[],tree=(x,z,q=1)=>{cy('wood',.18*q,.26*q,1.6*q,x,.8*q,z,7);put('leaf',new T.SphereGeometry(1.1*q,8,6),x,2.3*q,z);put('leaf2',new T.SphereGeometry(.75*q,8,6),x+.4*q,3*q,z+.2);solid(x,z,.6,.6)};
+const smoke=[],tree=(x,z,q=1)=>{q*=1.8;cy('wood',.18*q,.26*q,1.6*q,x,.8*q,z,7);put('leaf',new T.SphereGeometry(1.1*q,8,6),x,2.3*q,z);put('leaf2',new T.SphereGeometry(.75*q,8,6),x+.4*q,3*q,z+.2);solid(x,z,.6,.6)};
 const bench=(x,z,a)=>{bx('wood',2,.18,.7,x,.55,z,a);bx('wood',2,.7,.14,x-Math.sin(a)*.32,.95,z-Math.cos(a)*.32,a);bx('black',1.8,.5,.5,x,.25,z,a);solid(x,z,1.2,1.2)};
 // new ground: mossy flagstones with grass tufts
 for(let u=-R;u<=R;u+=4)for(let v=-R;v<=R;v+=4)if(Math.hypot(u,v)<R&&dry(cx+u,cz+v,2))bx('ground',4,.04,4,cx+u,.02,cz+v);
 for(let k=0;k<1400;k++){const a=k*2.39996,r=15+Math.sqrt(k/1400)*72,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(dry(x,z,1))put(k%2?'leaf':'leaf2',new T.ConeGeometry(.22,.4,5),x,.22,z)}
 // trees and benches beside the streets
-for(const r of[18,34,53,73]){const n=Math.round(r*6.283/3.5);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*(r-2.4),z=cz+Math.cos(a)*(r-2.4);if(Math.abs(x-cx)<6||Math.abs(z-cz)<6||!dry(x,z,1))continue;if(k%9===0)tree(x,z,.85+(k%3)*.2);else if(k%9===4)bench(x,z,a)}}
+for(const r of[18,34,53,73]){const n=Math.round(r*6.283/3.5);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*(r-2.4),z=cz+Math.cos(a)*(r-2.4);if(Math.abs(x-cx)<6||Math.abs(z-cz)<6||!dry(x,z,1))continue;if(k%6===0)tree(x,z,.85+(k%3)*.2);else if(k%9===4)bench(x,z,a)}}
 // cobbled roads and lamps
 for(const r of[18,34,53,73]){const n=Math.round(r*6.283/3.5);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!dry(x,z,1))continue;bx('cob',3.8,.1,4,x,.05,z,a);if(k%5===2)lamp(cx+Math.sin(a)*(r+2.2),cz+Math.cos(a)*(r+2.2))}}
-for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]])for(let r=17;r<R+8;r+=3){const x=cx+a*r,z=cz+b*r;if(!dry(x,z,1))continue;bx('cob',a?3.1:7,.12,a?7:3.1,x,.07,z);if(Math.round(r-17)%9===0)for(const q of[-4,4])lamp(x+b*q,z+a*q)}
+for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]])for(let r=17;r<(a<0?R-1:R+8);r+=3){if(a<0&&r>R-2)continue;const x=cx+a*r,z=cz+b*r;if(!dry(x,z,1))continue;bx('cob',a?3.1:7,.12,a?7:3.1,x,.07,z);if(Math.round(r-17)%9===0)for(const q of[-4,4])lamp(x+b*q,z+a*q)}
+// stone footing edge wherever the city meets the sea
+for(let k=0;k<260;k++){const a=k/260*6.283,x=cx+Math.sin(a)*96.5,z=cz+Math.cos(a)*96.5;if(coast(x,z)>=.5)continue;bx('black',2.5,1.1,1.6,x,.3,z,a);bx('stone',2.5,.3,2,x,.95,z,a)}
+// three long, strong docks facing open water
+{const open=a=>[102,112,122,132,140].every(r=>coast(cx+Math.sin(a)*r,cz+Math.cos(a)*r)<.5);
+for(let k=0;k<63&&VDOCKS.length<3;k++){const a=(k%2?-1:1)*Math.ceil(k/2)*.1;if(open(a)&&VDOCKS.every(d=>Math.abs(Math.atan2(Math.sin(a-d),Math.cos(a-d)))>.28))VDOCKS.push(a)}
+for(const a of VDOCKS){const ux=Math.sin(a),uz=Math.cos(a),at_=(r,q)=>[cx+ux*r+uz*q,cz+uz*r-ux*q],p_=(k,w,h,d,r,q,y)=>{const[x,z]=at_(r,q);bx(k,w,h,d,x,y,z,a)};
+for(const q of[-2.4,0,2.4]){const[x,z]=at_(84,q);piers.push({x,z,ux,uz,len:55})}
+p_('wood',8,.35,52,113,0,.12);for(let r=98;r<=138;r+=5)for(const q of[-4,4]){p_('black',1.1,2,1.1,r,q,.1);p_('wood',.5,1.1,.5,r,q,1.4)}
+for(const q of[-4,4])p_('wood',.22,.2,41,118,q,1.7);for(const r of[102,120,137]){const[x,z]=at_(r,3.2);lamp(x,z)}
+p_('wood',1.2,1.2,1.2,108,-2.6,.9);p_('wood',1,1,1,109.4,-2.7,.8);
+p_('wood',3.4,1,8,126,7.4,.2);p_('black',3.6,.3,8.2,126,7.4,.75);p_('wood',.25,6,.25,126,7.4,3.4);p_('cloth',3.6,3,.12,126,7.4,4.6)}}
 // walls, battlements, towers
-const n=Math.round(R*6.283/2.6);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*R,z=cz+Math.cos(a)*R;if(Math.abs(x-cx)<5||Math.abs(z-cz)<5||!dry(x,z,.8)||nearRoad(x,z,3)||nearPier(x,z,2))continue;
+const n=Math.round(R*6.283/2.6);for(let k=0;k<n;k++){const a=k/n*6.283,x=cx+Math.sin(a)*R,z=cz+Math.cos(a)*R;if(Math.abs(x-cx)<5||Math.abs(z-cz)<5||!dry(x,z,.8)||VDOCKS.some(d=>Math.abs(Math.atan2(Math.sin(a-d),Math.cos(a-d)))<.065))continue;
 bx('black',2.8,5.5,1.8,x,2.75,z,a);bx('black',2.8,.35,2.5,x,5.5,z,a);bx('black',1.2,.9,1.9,x,6.1,z,a);solid(x,z,2.6,2.6);
 if(k%10===5){cy('black',2,2.3,9,x,4.5,z);cy('black',2.4,2.4,.6,x,9.2,z);pyr(5,3.8,5,x,11.4,z,a);ball(.25,0xd9b14a,x,13.5,z)}}
 for(const[a,b]of[[0,1],[1,0],[0,-1],[-1,0]]){const ry=a?Math.PI/2:0;for(const q of[-6,6]){const x=cx+a*R+b*q,z=cz+b*R+a*q;if(!dry(x,z,1))continue;cy('black',2.4,2.7,11,x,5.5,z);cy('black',2.9,2.9,.7,x,11,z);pyr(6,5,6,x,13.8,z);flag(x+a*2.75,7,z+b*2.75,ry);solid(x,z,4,4)}
@@ -1549,9 +1564,7 @@ portal(s,cx,cz){cyl(6,6.4,.4,0xbdb6d6,cx,.05,cz,24);cyl(4,4,.1,0x6a4fa3,cx,.28,c
 const ring=new T.Mesh(new T.TorusGeometry(2,.22,8,40),new T.MeshBasicMaterial({color:0x8fe8ff}));ring.position.set(cx,2.6,cz);scene.add(ring);spinners.push(ring)},
 colosseum(s,cx,cz){for(let k=0;k<32;k++){const a=(k+.5)/32*6.283,x=cx+Math.sin(a)*18,z=cz+Math.cos(a)*18;if(Math.abs(x-cx)<4.5||Math.abs(z-cz)<4.5||!dry(x,z,1))continue;
 sb(1.2,5,1.6,0xd9bb8a,x,2.5,z,a);sb(3.6,.8,1.8,0xe8cfa0,x,5.2,z,a);if(k%2)sb(1,1.6,.8,0xd9bb8a,x,6.4,z,a);if(k%4===1)sb(.2,1.4,1,0x9b2c2c,x,4,z,a);solid(x,z,2.4,2.4)}boardSign('Colosseum arena',cx+6,cz+21)},
-ygg(s,cx,cz){cyl(3.2,5,13,0x8a5a3a,cx,6.5,cz,12);for(let i=0;i<7;i++){const a=i/7*6.283;sb(1.6,1.2,6,0x7a4a2f,cx+Math.sin(a)*6,.4,cz+Math.cos(a)*6,a)}
-[[0,21,0,9],[8,17,2,6],[-8,17,-1,6.5],[1,17,8,6],[-2,18,-8,6],[5,23,-4,5],[-5,23,4,5]].forEach(([x,y,z,r],i)=>ball(r,i%2?0x3f9a4a:0x56b85c,cx+x,y,cz+z));
-for(let i=0;i<30;i++){const a=dr()*7,r=6+dr()*8;ball(.18,0xd8ffb0,cx+Math.sin(a)*r,2+dr()*10,cz+Math.cos(a)*r).material=glow}solid(cx,cz,8,8);boardSign('Yggdrasil, the world tree',cx+8,cz+9)},
+ygg(s,cx,cz){solid(cx,cz,22,22);boardSign('Yggdrasil, the world tree',cx+14,cz+17)},
 endtower(s,cx,cz){const [tx,tz]=Q(1,775,135);[[6,7,9,0],[4.4,5.6,9,9],[3,4,9,18]].forEach(([a,b,h,y])=>cyl(a,b,h,0x231d2b,tx,y+h/2,tz,8));
 for(let i=0;i<8;i++){const a=i/8*6.283;sc(.9,7,0x171320,tx+Math.sin(a)*5.6,10,tz+Math.cos(a)*5.6,5);sc(.6,5,0x171320,tx+Math.sin(a)*3.4,28,tz+Math.cos(a)*3.4,5)}ball(2,0xff4a5a,tx,30,tz).material=glowRed;[[6,6.2],[14,4.8],[22,3.4]].forEach(([y,o])=>sb(1.2,2,.3,0xb04aff,tx,y,tz+o).material=glowRed);solid(tx,tz,13,13);
 for(let i=0;i<40;i++){const a=dr()*7,r=11+dr()*14,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!fits(x,z,.8))continue;sc(.5,1.6+dr()*2.4,0x241c2e,x,1.2,z,5);solid(x,z,.8,.8)}},
@@ -1602,7 +1615,7 @@ for(const s of PLACES){const st=s.k==='zeta'?'zeta':s.st||COINSTYLE[s.c];if(!s.c
 for(let i=0;i<n;i++){const a=(i+.4)/n*6.283,r=Math.min(s.R-4,s.k==='zeta'?[17,50.5,61,69][i%4]:s.st==='ohara'&&s.R>=26?7+(i%3)*3:s.k==='sylvara'?8+(i%2)*10:6.5+(i%3)*2.2),x=cx+Math.sin(a)*Math.max(2.4,r),z=cz+Math.cos(a)*Math.max(2.4,r);
 if(!land(x,z)||stalls.some(m=>m.own===s&&Math.hypot(x-m.x,z-m.z)<3.2))continue;const p=folk(ROLES[st][i%ROLES[st].length],x,z,{ry:a+Math.PI,line:TALK[st][i%TALK[st].length]});if(st==='darden')p.g.scale.setScalar(.72);if(i%3===1){p.act='line';p.dx=Math.cos(a)*2;p.dz=-Math.sin(a)*2}}}
 // Vanguard patrols on the roads of Vandora
-{const V=placeNamed('Vandora Kingdom').p;for(const n of['Vanguard Training Camp','Snow Leopard Farm','Forest Outskirts','Eastwatch Port','Vandora Coastal Port','Vandora Lake Dock']){const q=placeNamed(n).p,L=Math.hypot(q[0]-V[0],q[1]-V[1]),ux=(q[0]-V[0])/L,uz=(q[1]-V[1])/L;
+{const V=placeNamed('Vandora Kingdom').p;for(const n of['Vanguard Training Camp','Snow Leopard Farm','Forest Outskirts','Eastwatch Port','Vandora Coastal Port']){const q=placeNamed(n).p,L=Math.hypot(q[0]-V[0],q[1]-V[1]),ux=(q[0]-V[0])/L,uz=(q[1]-V[1])/L;
 for(const t of[.45,.7])for(let j=0;j<3;j++){const x=V[0]+(q[0]-V[0])*t-uz*(j-1)*1.8,z=V[1]+(q[1]-V[1])*t+ux*(j-1)*1.8;if(!land(x,z))continue;const p=folk('guard',x,z,{line:'Vanguard patrol. Stay on the road, golems have been sighted.'});p.act='line';p.dx=ux*9;p.dz=uz*9;p.g.scale.setScalar(1.15)}}}
 // life in Vandora: crowds, duelling children, training Vanguards
 {const[cx,cz]=placeNamed('Vandora Kingdom').p,blade=new T.MeshLambertMaterial({color:0xd8dde6}),wood=new T.MeshLambertMaterial({color:0x8a6337});
@@ -1610,7 +1623,7 @@ const duel=(role,x,z,size,mat,line)=>[0,1].forEach(i=>{const d=i?-1:1,p=folk(rol
 const stroll=(role,x,z,dx,dz,line)=>{if(!land(x,z))return;const p=folk(role,x,z,{line});p.act='line';p.dx=dx;p.dz=dz};
 for(let i=0;i<150;i++){const r=[18,34,53,73][i%4],a=i*2.39996;stroll(ROLES.vandora[i%ROLES.vandora.length],cx+Math.sin(a)*r,cz+Math.cos(a)*r,Math.cos(a)*5,-Math.sin(a)*5,TALK.vandora[i%TALK.vandora.length])}
 for(const[u,v]of[[0,1],[1,0],[0,-1],[-1,0]]){for(let r=24;r<90;r+=12)stroll('guard',cx+u*r+v*1.5,cz+v*r+u*1.5,u*5,v*5,'All clear on this road.');
-for(const q of[-4,4])stroll('guard',cx+u*94+v*q,cz+v*94+u*q,0,0,'Welcome to Vandora. Behave inside the walls.')}
+if(u>=0)if(u>=0)for(const q of[-4,4])stroll('guard',cx+u*94+v*q,cz+v*94+u*q,0,0,'Welcome to Vandora. Behave inside the walls.')}
 // people at the barracks, smithies and black market
 for(const[u,v,type]of VLOTS){const x=cx+u,z=cz+v;if(!dry(x,z,5))continue;
 if(type==='vanguard'||type==='archer'){for(let j=0;j<6;j++){const p=folk('guard',x-3.75+j*1.5,z+1.8,{ry:0,line:type==='archer'?'Archers, eyes on the mountains!':'Vanguards hold the line.'});if(type==='archer'){const b=new T.Mesh(new T.TorusGeometry(.45,.04,5,10,Math.PI),wood);b.position.set(0,-.6,.3);b.rotation.y=Math.PI/2;p.arms[0].add(b)}}}
@@ -2026,7 +2039,7 @@ const m=marketAt();if(m)return['open the market',()=>openShop(m)];
 const h=hubAt();if(h)return['use the portal',()=>openPortal(h)];
 if(moored&&near(moored.x,moored.z,10.5))return['board your boat',()=>board(moored.x,moored.z,moored.kind)];
 for(const d of DOCKS)if(near(d.bx,d.bz,5.5))return['take a boat',()=>board(d.bx,d.bz,0)];
-const y=placeNamed('Yggdrasil').p;if(near(y[0],y[1],10))return['rest under Yggdrasil',()=>{hp=maxHP();mp=maxMP();sp=maxSP();sfx('chime');pop('The world tree restores you')}]}
+const y=placeNamed('Yggdrasil').p;if(near(y[0],y[1],24))return['rest under Yggdrasil',()=>{hp=maxHP();mp=maxMP();sp=maxSP();sfx('chime');pop('The world tree restores you')}]}
 for(const o of ores)if(!o.gone&&near(o.x,o.z,2.1))return[`mine ${o.type}`,()=>mine(o),true];
 if(p.x<1500){const t=treeNear(p.x,p.z,1.9);if(t)return['chop the tree',()=>chop(t),true];
 if((bag.boat||bag.old)&&!inOld(p.x,p.z)){const w=seaNear();if(w)return['launch your boat',()=>board(w[0],w[1],bag.boat)]}}return null}
@@ -2137,10 +2150,10 @@ function loadMobs(list){if(!Array.isArray(list))return;list.slice(0,mobs.length)
 setInterval(()=>{if(online()&&net.host&&net.conns.size)send({t:'mob',a:mobs.map(m=>[+m.x.toFixed(2),+m.z.toFixed(2),m.dead?0:Math.ceil(m.hp)])})},120);
 function monsters(time,dt){const now=performance.now(),boss=!online()||net.host,me=mode==='game'&&player?player.position:null;
 const targets=boss?[me,...[...net.others.values()].map(o=>o.g.position)].filter(Boolean):[];
-for(const m of mobs){const g=m.g;
+for(const m of mobs){const g=m.g;if(m.dayOnly&&dark>.45&&!(m.angry>now)){g.visible=false;continue}
 if(boss){if(m.dead){if(m.back<now){m.dead=false;m.hp=m.k.hp;[m.x,m.z]=m.home;showMob(m)}continue}
 if(!targets.some(p=>Math.abs(p.x-m.x)<75&&Math.abs(p.z-m.z)<75)){g.visible=false;continue}
-let t=null,best=m.angry>now?18:8;for(const p of targets){const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<best&&Math.hypot(p.x-m.home[0],p.z-m.home[1])<22){best=d;t=p}}
+let t=null,best=m.aggro||(m.angry>now?18:8);for(const p of targets){const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<best&&Math.hypot(p.x-m.home[0],p.z-m.home[1])<(m.leash||22)){best=d;t=p}}
 const tx=t?t.x:m.home[0],tz=t?t.z:m.home[1],dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);
 if(d>(t?m.k.r+.6:.3)){const v=m.k.sp*(t?1:.5)*dt,nx=m.x+dx/d*v,nz=m.z+dz/d*v;if(m.type==='eagle'){m.x=nx;m.z=nz}else if(m.type==='serpent'){if(!land(nx,nz)){m.x=nx;m.z=nz}}else{if(free(nx,m.z))m.x=nx;if(free(m.x,nz))m.z=nz}g.rotation.y=Math.atan2(dx,dz)}else if(t)g.rotation.y=Math.atan2(dx,dz);
 if(!t&&d<1&&m.hp<m.k.hp){m.hp=Math.min(m.k.hp,m.hp+m.k.hp*.2*dt);showMob(m)}}
@@ -2698,10 +2711,94 @@ const[x,z]=spot(...calm(BF(...p))),k=KINDS[type],g=type==='bear'?bearBody():body
 const mk=(c,o)=>{const s=new T.Sprite(new T.SpriteMaterial({color:c,depthTest:false}));s.position.y=type==='bear'?2.4:1.5;s.renderOrder=o;g.add(s);return s},under=mk(0x201418,5),fill=mk(0xff5a5a,6);under.scale.set(1.3,.16,1);
 const m={i:mobs.length,type,k,g,home:[x,z],x,z,hp:k.hp,back:0,cd:0,flash:0,fill,under,dead:false};mobs.push(m);showMob(m)});
 const deer=[[560,180],[610,210],[720,380],[660,520],[240,450],[200,240],[780,540]].map(p=>{const[x,z]=spot(...BF(...p)),g=new T.Group();box(.5,.55,1.2,0xb07a45,0,1,0,g);box(.22,.7,.22,0xb07a45,0,1.45,.6,g);box(.32,.3,.5,0xc08a52,0,1.85,.75,g);[-.12,.12].forEach(a=>cone(.05,.55,0xf0e2c0,a,2.25,.65,5,g).rotation.z=-a*3);[-.18,.18].forEach(a=>[-.45,.45].forEach(b=>box(.1,.75,.1,0x6b4527,a,.37,b,g)));g.position.set(x,0,z);scene.add(g);return{g,home:[x,z],a:rr()*6}});
+// ================= WILD FORESTS, THE DEAD TREE AND THE MOUNTAIN GOLEMS =================
+KINDS.whitebear={name:'White bear',hp:190,dmg:22,xp:80,sp:3.2,r:1.1,drop:'hide',back:80};
+KINDS.treant={name:'The Hollow Tree',hp:6000,dmg:30,xp:2000,sp:6.8,r:2.4,drop:'core',back:600};
+KINDS.sapling={name:'Sapling',hp:40,dmg:8,xp:8,sp:4.2,r:.5,drop:'jelly',back:1e9};
+let wild=null,wildAt=0;const wildBase=fun;
+function wildInit(){const W={owls:[],frogs:[],golems:[],fx:[],t:0,cd:2,move:0};
+const addMob=(type,x,z,g,top,o={})=>{g.position.set(x,0,z);scene.add(g);const mk=(c,n)=>{const s=new T.Sprite(new T.SpriteMaterial({color:c,depthTest:false}));s.position.y=top;s.renderOrder=n;g.add(s);return s},under=mk(0x201418,5),fill=mk(0xff5a5a,6);under.scale.set(1.3,.16,1);
+const m=Object.assign({i:mobs.length,type,k:KINDS[type],g,home:[x,z],base:[x,z],x,z,hp:KINDS[type].hp,back:0,cd:0,flash:0,fill,under,dead:false},o);mobs.push(m);showMob(m);return m};
+const ico=(g,r,c,x,y,z,sz=1)=>{const m=mesh(new T.IcosahedronGeometry(r,1),c,x,y,z,g);m.scale.z=sz;return m};
+const inWood=trees.filter(t=>!t.gone&&!nearPlace(t.x,t.z,22)),pickT=(n,list=inWood)=>list.filter((_,i)=>i%Math.max(1,Math.floor(list.length/n))===0).slice(0,n);
+// daytime animals
+const deerG=()=>{const g=new T.Group();box(.5,.55,1.2,0xb07a45,0,1,0,g);box(.22,.7,.22,0xb07a45,0,1.45,.6,g);box(.32,.3,.5,0xc08a52,0,1.85,.75,g);for(const a of[-.18,.18]){cone(.05,.55,0xf0e2c0,a,2.25,.65,5,g);for(const b of[-.45,.45])box(.1,.75,.1,0x6b4527,a,.37,b,g)}return g};
+const bearG=c=>{const g=new T.Group();ico(g,.75,c,0,.95,0,1.35);ico(g,.45,c,0,1.45,.95);ico(g,.2,0xb99572,0,1.33,1.35);for(const x of[-.28,.28]){ico(g,.14,c,x,1.85,.95);ico(g,.05,0x140c08,x*.6,1.55,1.34);for(const z of[-.55,.55])box(.3,.6,.3,c,x*1.5,.3,z,g)}return g};
+pickT(36).forEach((t,i)=>{const[x,z]=spot(t.x+2,t.z+2),kind=['deer','deer','boar','bear'][i%4];if(kind==='deer'){const g=deerG();g.position.set(x,0,z);scene.add(g);deer.push({g,home:[x,z],a:i})}else addMob(kind,x,z,kind==='boar'?body('boar'):bearG(0x5a3b28),2.4,{dayOnly:true})});
+// white bears and extra snow pines in the north
+const pts=[];let q=77;const rnd=()=>(q=(q*48271)%2147483647)/2147483647;
+for(let i=0;i<40000&&pts.length<1400;i++){const x=-2065+rnd()*1800,z=-1170+rnd()*360;if(land(x,z)&&snowy(x,z)&&dry(x,z,2)&&!nearRoad(x,z,4)&&!nearPlace(x,z,8)&&!hit(x,z,1.2))pts.push([x,z,.8+rnd()*.8])}
+for(const[geo,c,y]of[[new T.CylinderGeometry(.2,.3,1.2,6),0x5a3f2c,.6],[new T.ConeGeometry(1.5,2,7),0x2f5540,2],[new T.ConeGeometry(1.15,1.7,7),0x4d7560,3.1],[new T.ConeGeometry(.75,1.4,7),0xeef4f8,4.1]]){const im=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:c}),pts.length),o=new T.Object3D();pts.forEach(([x,z,s],i)=>{o.position.set(x,y*s,z);o.scale.setScalar(s);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;scene.add(im)}
+pts.forEach(([x,z,s])=>solid(x,z,.6*s,.6*s));
+pts.filter((_,i)=>i%120===7).forEach(([x,z])=>{const[a,b]=spot(x+3,z+3);addMob('whitebear',a,b,bearG(0xeef1f4),2.4,{dayOnly:true})});
+// frogs, owls, fireflies
+pickT(40).forEach((t,i)=>{const g=new T.Group();ico(g,.25,0x55a63a,0,.2,0,1.2);for(const x of[-.12,.12]){ico(g,.08,0xf4f0a0,x,.42,.15);ico(g,.04,0x111111,x,.43,.22)}g.position.set(t.x+1.5,0,t.z+1);scene.add(g);W.frogs.push({g,x:t.x+1.5,z:t.z+1,p:i})});
+pickT(30).forEach(t=>{const g=new T.Group();ico(g,.45,0x7a5a3c,0,0,0);ico(g,.34,0x8d6b48,0,.55,0);for(const x of[-.14,.14]){const e=new T.Mesh(new T.SphereGeometry(.1,8,6),new T.MeshBasicMaterial({color:0xffd23f}));e.position.set(x,.6,.3);g.add(e);cone(.08,.22,0x5a3f2c,x*1.4,.9,0,5,g)}g.position.set(t.x+.6,3.6*t.size,t.z+.6);scene.add(g);W.owls.push(g)});
+const fp=new Float32Array(240*3);W.flyHome=pickT(240);const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(fp,3));W.flies=new T.Points(fg,new T.PointsMaterial({color:0xd9ff66,size:5,sizeAttenuation:false,transparent:true}));W.flies.frustumCulled=false;scene.add(W.flies);
+// shrubs, bushes and flowers on the natural ground
+{let q=4711;const rn=()=>(q=(q*48271)%2147483647)/2147483647,spots=[];
+const okay=(x,z)=>land(x,z)&&!snowy(x,z)&&!nearRoad(x,z,2.5)&&!nearPlace(x,z,2)&&!inField(x,z,1);
+for(const t of trees){const x=t.x+(rn()-.5)*6,z=t.z+(rn()-.5)*6;if(okay(x,z))spots.push([x,z])}
+for(let i=0;i<60000&&spots.length<trees.length+5000;i++){const t=trees[Math.floor(rn()*trees.length)],x=t.x+(rn()-.5)*50,z=t.z+(rn()-.5)*50;if(okay(x,z))spots.push([x,z])}
+const sets=[[new T.IcosahedronGeometry(.6,0),.35,[0x3f7a34,0x54913d,0x2f6436]],[new T.ConeGeometry(.35,.9,5),.45,[0x6a9a42,0x87a84a]],[new T.OctahedronGeometry(.2,0),.35,[0xff6f91,0xffd54a,0xffffff,0xb388ff,0xff8a3d]]],o=new T.Object3D(),col=new T.Color();
+sets.forEach(([geo,y,cols],n)=>{const list=spots.filter((_,i)=>i%3===n),per=n===2?4:1,im=new T.InstancedMesh(geo,new T.MeshLambertMaterial(),list.length*per);
+list.forEach(([x,z],i)=>{for(let j=0;j<per;j++){const k=.7+rn()*.8;o.position.set(x+(j?(rn()-.5)*2:0),y*k,z+(j?(rn()-.5)*2:0));o.scale.setScalar(k);o.updateMatrix();im.setMatrixAt(i*per+j,o.matrix);im.setColorAt(i*per+j,col.setHex(cols[Math.floor(rn()*cols.length)]))}});im.frustumCulled=false;scene.add(im)})}
+// blue spirits drifting through the forests
+{const g=new T.SphereGeometry(.32,10,8),core=new T.MeshBasicMaterial({color:0xbfefff}),halo=new T.MeshBasicMaterial({color:0x2f9bff,transparent:true,opacity:.3,depthWrite:false});
+W.spirits=pickT(90).map((t,i)=>{const m=new T.Mesh(g,core),a=new T.Mesh(g,halo),tail=new T.Mesh(g,halo);a.scale.setScalar(2.4);tail.scale.set(.9,2.2,.9);tail.position.y=-.7;m.add(a,tail);scene.add(m);return{m,x:t.x+2,z:t.z+2,p:i*1.7}})}
+// Yggdrasil, the world tree
+{const[cx,cz]=placeNamed('Yggdrasil').p,bark=new T.MeshLambertMaterial({color:0x7a5030,flatShading:true}),root=new T.Group();
+const limb=(a,b,x1,y1,z1,x2,y2,z2)=>{const v=new T.Vector3(x2-x1,y2-y1,z2-z1),m=new T.Mesh(new T.CylinderGeometry(b,a,v.length(),9),bark);m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());root.add(m)};
+limb(11,7,0,0,0,0,45,0);limb(7,4,0,45,0,0,100,0);
+for(let i=0;i<9;i++){const a=i/9*6.283,s_=Math.sin(a),c=Math.cos(a);limb(3.5,.6,s_*7,9,c*7,s_*26,0,c*26);limb(3.4,.9,0,52+(i%3)*12,0,s_*40,88+(i%3)*14,c*40)}
+const leaves=[0x3f9a4a,0x56b85c,0x2f8a55].map(c=>new T.MeshLambertMaterial({color:c,flatShading:true,transparent:true})),ball_=new T.IcosahedronGeometry(1,1),crown=(x,y,z,r,i)=>{const m=new T.Mesh(ball_,leaves[i%3]);m.position.set(x,y,z);m.scale.set(r,r*.75,r);root.add(m)};
+crown(0,128,0,36,0);for(let i=0;i<9;i++){const a=i/9*6.283;crown(Math.sin(a)*40,93+(i%3)*14,Math.cos(a)*40,23,i+1);crown(Math.sin(a+.35)*22,116+(i%2)*8,Math.cos(a+.35)*22,22,i)}
+const orb=new T.MeshBasicMaterial({color:0xd8ffb0});for(let i=0;i<70;i++){const a=i*2.39996,r=14+(i%7)*6,m=new T.Mesh(new T.SphereGeometry(.6,6,5),orb);m.position.set(Math.sin(a)*r,8+(i*13)%75,Math.cos(a)*r);root.add(m)}
+root.position.set(cx,0,cz);scene.add(root);W.ygg={cx,cz,leaves}}
+// the boss: a giant dead tree
+const far=inWood.reduce((b,t)=>{const d=Math.min(...PLACES.map(s=>Math.hypot(s.p[0]-t.x,s.p[1]-t.z)));return d>b.d?{t,d}:b},{d:0,t:inWood[0]}).t;
+const bg=new T.Group(),wood=0x4a3a2c,limb=(a,b,h,x,y,z,rz,rx=0)=>{const m=mesh(new T.CylinderGeometry(a,b,h,7),wood,x,y,z,bg);m.rotation.set(rx,0,rz)};
+limb(1,1.7,7,0,3.5,0,0);for(const k of[-1,1]){limb(.25,.6,4.5,k*2.3,6.2,0,-k*1.1);limb(.1,.3,2.6,k*4.1,8,0,-k*.4);limb(.2,.55,3.6,k*.9,8.4,0,-k*.4);limb(.3,.7,2.6,k*1.5,.5,.8,k*1.2,-.5)}
+W.eyeMat=new T.MeshBasicMaterial({color:0x331100});for(const x of[-.55,.55]){const e=new T.Mesh(new T.SphereGeometry(.28,10,8),W.eyeMat);e.position.set(x,5.4,1.25);bg.add(e)}box(1.4,.5,.3,0x120a06,0,3.9,1.4,bg);
+const[bx_,bz_]=spot(far.x,far.z);W.boss=addMob('treant',bx_,bz_,bg,10.8,{aggro:34,leash:55});label('The Hollow Tree (boss)',bg,11.8,'#ffb0b0');
+W.saps=Array.from({length:6},()=>{const g=new T.Group();mesh(new T.CylinderGeometry(.18,.32,1.1,6),wood,0,.55,0,g);for(const k of[-1,1]){mesh(new T.CylinderGeometry(.05,.1,.8,5),wood,k*.4,1.1,0,g).rotation.z=-k;ico(g,.08,0xff7a1a,k*.12,.9,.26)}return addMob('sapling',bx_,bz_,g,1.7,{dead:true,hp:0,back:Infinity})});W.saps.forEach(showMob);
+// five colossal mountain golems
+const ch=[pts[0]],gap=p=>Math.min(...ch.map(c=>Math.hypot(c[0]-p[0],c[1]-p[1])));while(ch.length<5&&pts.length>5)ch.push(pts.reduce((b,p)=>gap(p)>gap(b)?p:b,pts[0]));
+ch.forEach(([x,z],i)=>{const g=body('golem');g.scale.setScalar(11);g.position.set(x,0,z);scene.add(g);label('Mountain Golem',g,3.4,'#cfe8ff');W.golems.push({g,x,z,a:i*1.3,p:i*.2,step:0})});
+return W}
+function roar(long){if(!AU||AU.c.state!=='running')return;const c=AU.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain(),d=long?1.6:.7;o.type='sawtooth';o.frequency.setValueAtTime(long?150:70,t);o.frequency.exponentialRampToValueAtTime(35,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(long?.5:.3,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AU.fx);o.start(t);o.stop(t+d)}
+function harm(n){if(guard>0||hp<=0)return;hp-=Math.max(1,Math.round(n*armor()));hurtAt=performance.now();sfx('hurt');if(hp<=0)faint()}
+fun=t=>{wildBase(t);const dt=Math.min(.05,Math.max(0,t-wildAt));wildAt=t;if(mode!=='game'||!player)return;if(!wild)wild=wildInit();const W=wild,p=player.position,now=performance.now(),night=dark>.45,near=(x,z,r)=>Math.abs(x-p.x)<r&&Math.abs(z-p.z)<r;
+for(const f of W.frogs){f.g.visible=near(f.x,f.z,60);const h=Math.max(0,Math.sin(t*2+f.p));f.g.position.set(f.x+Math.sin(t*.3+f.p)*1.5,h*h*.7,f.z)}
+for(const o of W.owls){o.visible=night&&near(o.position.x,o.position.z,70);o.rotation.y=Math.sin(t*.6+o.position.x)*1.2}
+for(const q of W.spirits){q.m.visible=near(q.x,q.z,70);if(q.m.visible)q.m.position.set(q.x+Math.sin(t*.4+q.p)*5,2.2+Math.sin(t*1.5+q.p)*.6,q.z+Math.cos(t*.3+q.p)*5)}
+{const Y=W.ygg,o=Math.hypot(p.x-Y.cx,p.z-(Y.cz-100))<150?.22:1;for(const m of Y.leaves){m.opacity=o;m.depthWrite=o===1}}
+W.flies.visible=night;if(night){const a=W.flies.geometry.attributes.position;W.flyHome.forEach((h,i)=>a.setXYZ(i,h.x+Math.sin(t*.7+i)*2.5,1.4+Math.sin(t*1.3+i*2)*.8,h.z+Math.cos(t*.5+i*3)*2.5));a.needsUpdate=true}
+for(const m of mobs)if(m.dayOnly&&Math.sin(t*.1+m.i)>.995)m.home=[m.base[0]+Math.sin(t+m.i)*9,m.base[1]+Math.cos(t+m.i)*9];
+// boss attacks
+const B=W.boss;W.eyeMat.color.set(night?0xff2a10:0x331100);const d=Math.hypot(B.x-p.x,B.z-p.z);
+if(!B.dead&&d<34&&!talking){W.cd-=dt;if(W.cd<=0){const n=W.move++%4;W.cd=2.6;
+if(n===0){roar(true);shakeCam(.45);pop('The Hollow Tree ROARS!')}
+else if(n===1){roar();const g=new T.Group();mesh(new T.CylinderGeometry(.35,.5,3.5,6),0x4a3a2c,0,0,0,g);cone(1.3,2.2,0x3f4a30,0,2.2,0,7,g);scene.add(g);W.fx.push({k:'throw',g,t:0,a:[B.x,8,B.z],b:[p.x,p.z]})}
+else if(n===2){roar();for(const[u,v]of[[0,0],[3,1],[-3,-1],[1,-3],[-1,3]]){const g=cone(.55,2.6,0x6a4a2c,p.x+u,-1.4,p.z+v,6,scene),ring=new T.Mesh(new T.RingGeometry(.7,1,20),new T.MeshBasicMaterial({color:0xff3b20,side:2}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x+u,.15,p.z+v);scene.add(ring);W.fx.push({k:'spike',g,ring,t:0})}}
+else{const free_=W.saps.filter(s=>s.dead).slice(0,3);if(free_.length)pop('Small trees crawl out of the ground!');free_.forEach((s,i)=>{const[x,z]=spot(B.x+Math.cos(i*2.1)*4,B.z+Math.sin(i*2.1)*4);Object.assign(s,{x,z,home:[x,z],hp:s.k.hp,dead:false,angry:now+60000,aggro:30,leash:60});showMob(s)})}}}
+for(let i=W.fx.length-1;i>=0;i--){const f=W.fx[i];f.t+=dt;if(f.k==='throw'){const u=Math.min(1,f.t/1.1);f.g.position.set(f.a[0]+(f.b[0]-f.a[0])*u,f.a[1]*(1-u)+Math.sin(u*3.14)*6+.5,f.a[2]+(f.b[1]-f.a[2])*u);f.g.rotation.x+=dt*7;if(u>=1){shakeCam(.35);if(Math.hypot(p.x-f.b[0],p.z-f.b[1])<2.6)harm(34);scene.remove(f.g);W.fx.splice(i,1)}}
+else{if(f.t>.8){f.g.position.y=Math.min(1.3,f.g.position.y+dt*18);f.ring.visible=false;if(!f.done){f.done=true;if(Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z)<1.1)harm(26)}}if(f.t>1.8){scene.remove(f.g,f.ring);W.fx.splice(i,1)}}}
+// golems: slow, huge, and they never notice you
+let wob=0;for(const G of W.golems){G.a+=dt*.015*Math.sin(G.p*40+1);const nx=G.x+Math.sin(G.a)*dt*.9,nz=G.z+Math.cos(G.a)*dt*.9;if(land(nx,nz)&&snowy(nx,nz)&&!nearPlace(nx,nz,24)){G.x=nx;G.z=nz}else G.a+=2.4;
+const s=G.step;G.step+=dt/2.8;const k=Math.sin(G.step*Math.PI*2);G.g.position.set(G.x,Math.abs(k)*.9,G.z);G.g.rotation.set(0,G.a,k*.035);const dd=Math.hypot(G.x-p.x,G.z-p.z),f=Math.max(0,1-dd/100);wob=Math.max(wob,f);
+if(Math.floor(s*2)!==Math.floor(G.step*2)&&f>0){shakeCam(.08+f*f*.7);if(f>.3)roar()}
+if(dd<7&&hp>0){pop('You were crushed under a Mountain Golem!');faint();break}}
+if(wob>.45)shakeCam((wob-.45)*.25)};
 let deerAt=0;const fun1=fun;
 fun=t=>{fun1(t);const dt=Math.min(.05,Math.max(0,t-deerAt));deerAt=t;if(!player)return;for(const d of deer){const o=d.g.position,p=player.position,dist=Math.hypot(o.x-p.x,o.z-p.z);d.g.visible=dist<90;if(!d.g.visible)continue;const flee=dist<9;if(flee)d.a=Math.atan2(o.x-p.x,o.z-p.z);else if(Math.hypot(o.x-d.home[0],o.z-d.home[1])>8)d.a=Math.atan2(d.home[0]-o.x,d.home[1]-o.z);else d.a+=Math.sin(t*.4+d.home[0])*dt;const v=(flee?6:.8)*dt,x=o.x+Math.sin(d.a)*v,z=o.z+Math.cos(d.a)*v;if(free(x,z)){o.x=x;o.z=z}else d.a+=1.5;d.g.rotation.y=d.a}};
 const doors=[['Echo Cave',[405,215],0],['Frostfang Cave',[395,420],0],['Dungeon of the Ridge',[440,290],1],['Sunken Dungeon',[345,480],1]].map(([name,p,level])=>{
 const[x,z]=spot(...BF(...p)),g=new T.Group(),stone=level?0x4b3f5c:0x6f747b;[-1.6,1.6].forEach(a=>box(.9,3,1.2,stone,a,1.5,0,g));box(4.2,.9,1.3,stone,0,3.4,0,g);box(2.3,2.8,.3,0x07050a,0,1.4,-.4,g);if(level)[-1.6,1.6].forEach(a=>cone(.22,.7,0xff8a2a,a,4.2,0,6,g));g.position.set(x,0,z);scene.add(g);label(name,g,5,level?'#e3c8ff':'#ffe9a8');return{name,level,x,z}});
+// Vandora's west gate is the dungeon gate
+{const v=placeNamed('Vandora Kingdom').p,x=v[0]-90,z=v[1],g=new T.Group(),stone=0x35323c;
+[-2.9,2.9].forEach(a=>box(1.6,4.6,1.8,stone,a,2.3,0,g));box(7.4,1.4,1.9,stone,0,5.3,0,g);box(4.4,4.6,.4,0x07050a,0,2.3,-.4,g);box(9,7,2,0x1d1c22,0,3.5,-1.8,g);
+for(const a of[-2.9,2.9]){const f=new T.Mesh(new T.SphereGeometry(.35,8,6),new T.MeshBasicMaterial({color:0xff7a1a}));f.position.set(a,3.8,1.1);g.add(f)}
+g.position.set(x,0,z);g.rotation.y=Math.PI/2;g.scale.setScalar(1.35);scene.add(g);solid(x-2,z,3,12);doors.push({name:'Vandora Dungeon',x:x+2.5,z,level:1});boardSign('Vandora Dungeon',x+6,z+5.5)}
 let wayBack=null;const nearest1=nearest;
 nearest=()=>{const p=player.position;
 if(p.x>1500&&wayBack){const exit=portals.find(o=>o.level===wayBack.level&&o.ch===(wayBack.level?'U':'E'));if(Math.hypot(p.x-exit.x,p.z-exit.z)<2)return['return to '+wayBack.name,()=>{p.set(wayBack.x,0,wayBack.z+1.8);wayBack=null}]}
