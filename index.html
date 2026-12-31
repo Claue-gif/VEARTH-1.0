@@ -1482,10 +1482,12 @@ stalls.forEach(m=>{m.cur='hr';m.name='Grand Market, District 8'});
 for(const s of PLACES){if(s.k==='portal'||s.k==='bfhub')HUBS.push({n:s.n,x:s.p[0],z:s.p[1]});if(!s.c)continue;const [a,b]=marketSpot(s);stalls.push({x:s.p[0]+a,z:s.p[1]+b,a:0,cur:s.c,name:s.n+' market',own:s})}
 // Zeta Kingdom: guild cathedral, academy, plaza, inns, homes with room for wide streets
 function zetaGrand(cx,cz,st){const open=[[0,-44,20],[-44,0,14],[0,46,17],[0,-11,11],[0,12,8]];
-for(const[r,n]of[[30,14],[44,20],[57,28],[65,30]])for(let i=0;i<n;i++){const a=(i+.5)/n*6.283,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;
-if(Math.abs(x-cx)<7||Math.abs(z-cz)<5||open.some(([ox,oz,R])=>Math.hypot(x-cx-ox,z-cz-oz)<R))continue;
-const q=(x>cx?1:0)+(z>cz?2:0); // NW Starlit, NE Crownward, SW Hearthrow, SE Cinderquay
-house(x,z,a+Math.PI,3.6,3.2,q===1?9:4,st.w[i%st.w.length],[0x3f5a9c,0xe8b830,0xb5453c,0xb87333][q])}
+const free=[[0,-44,14],[-44,0,15],[49,10,12],[0,46,13],[-13,55,7],[0,-11,9],[0,12,7],[14,52,6],[-30,18,6],[31,-14,6],[0,36,5],[-16,46,5],[16,42,5],[0,-28,5],[-24,-6,5],[24,8,5]];
+let k=0;for(const r of[12.5,21.5,26.2,31,43.8,55.8,64.8]){const n=Math.floor(6.283*r/4.1);for(let i=0;i<n;i++){const a=(i+.5)/n*6.283,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r,off=(b,w)=>Math.cos(a-b)>0&&Math.abs(Math.sin(a-b))*r<w;
+if([0,1,2,3,4,5,6,7].some(q=>off(q*.785,q%2&&q!==1?3.6:q===1?5.6:5))||off(1.963,4.6)||off(-1.963,4.6)||free.some(([ox,oz,R])=>Math.hypot(x-cx-ox,z-cz-oz)<R)||stalls.some(m=>m.own&&m.own.k==='zeta'&&Math.hypot(x-m.x,z-m.z)<4))continue;
+const q=(x>cx?1:0)+(z>cz?2:0);k++;house(x,z,a+Math.PI,3.4,3.1,q===1?8+k%3:3.6+k%3*.8,st.w[k%st.w.length],[0x3f5a9c,0xe8b830,0xb5453c,0xb87333][q])}}
+for(let i=0;i<48;i++){const a=(i+.5)/48*6.283,x=cx+Math.sin(a)*40.5,z=cz+Math.cos(a)*40.5;if(i%6===2||Math.abs(x-cx)<7||Math.abs(z-cz)<6||Math.hypot(x-cx,z-cz+45)<12||Math.hypot(x-cx+44,z-cz)<12)continue;cyl(.15,.2,1.2,0x7a5230,x,.6,z,6);ball(.9,i%2?0x3f9a55:0x58b060,x,1.8,z)}
+for(let i=0;i<8;i++){const a=i*.785,sn=Math.sin(a),cs=Math.cos(a);for(const d of[-2.6,2.6])for(const r of[35.4,37,38.6])ball(.3,0xd6d1c2,cx+sn*r+cs*d,.5,cz+cs*r-sn*d)}
 [['Starlit Ward',-30,-28],['Crownward',30,-28],['Hearthrow',-30,30],['Cinderquay',30,30]].forEach(([n,x,z])=>sign(n,cx+x,cz+z,11,1.6));
 const spire=(x,z,h,r)=>{cyl(r,r*1.1,h,0xf4efe2,x,h/2,z,10);sc(r*1.35,r*3,0x3f5a9c,x,h+r*1.5,z,10);ball(.25,0xe8c14a,x,h+r*3.1,z)};
 const gz=cz-45;sb(11,5,6,0xf4efe2,cx,2.5,gz);sb(11.6,.5,6.6,0xc9992f,cx,5.2,gz);sb(5,2.6,4,0xf4efe2,cx,6.6,gz);
@@ -1515,7 +1517,7 @@ darden:["Dwarfern steel, the finest!","We Dwarfs build the ships you sail on.","
 const ROLES={zeta:['merchant','noble','merchant','guard','citizen'],ohara:['citizen','scholar','mage','farmer'],zerakia:['citizen','farmer','merchant','fisher'],sylvara:['farmer','citizen','fisher','guard'],vandora:['guard','guard','farmer','citizen'],darden:['smith','smith','merchant']};
 const folk=(role,x,z,opt)=>{add(role,x,z,'stand',opt);return crowd[crowd.length-1]};
 for(const s of PLACES){const st=s.k==='zeta'?'zeta':s.st||COINSTYLE[s.c];if(!s.c||s.k==='heaven'||s.st==='ohara'&&s.R>=26)continue;const n=s.k==='zeta'?16:s.R>=28?9:s.R>=11?4:2,[cx,cz]=s.p;
-for(let i=0;i<n;i++){const a=(i+.4)/n*6.283,r=Math.min(s.R-4,s.k==='zeta'?15+(i%4)*11:s.st==='ohara'&&s.R>=26?7+(i%3)*3:s.k==='sylvara'?8+(i%2)*10:6.5+(i%3)*2.2),x=cx+Math.sin(a)*Math.max(2.4,r),z=cz+Math.cos(a)*Math.max(2.4,r);
+for(let i=0;i<n;i++){const a=(i+.4)/n*6.283,r=Math.min(s.R-4,s.k==='zeta'?[17,50.5,61,69][i%4]:s.st==='ohara'&&s.R>=26?7+(i%3)*3:s.k==='sylvara'?8+(i%2)*10:6.5+(i%3)*2.2),x=cx+Math.sin(a)*Math.max(2.4,r),z=cz+Math.cos(a)*Math.max(2.4,r);
 if(!land(x,z)||stalls.some(m=>m.own===s&&Math.hypot(x-m.x,z-m.z)<3.2))continue;const p=folk(ROLES[st][i%ROLES[st].length],x,z,{ry:a+Math.PI,line:TALK[st][i%TALK[st].length]});if(st==='darden')p.g.scale.setScalar(.72);if(i%3===1){p.act='line';p.dx=Math.cos(a)*2;p.dz=-Math.sin(a)*2}}}
 // Zerakia: kids playing tag and townsfolk walking the roads
 for(const s of PLACES){if(s.c!=='z')continue;const big=s.k==='zeta',[cx,cz]=s.p;
@@ -1537,7 +1539,7 @@ for(const[n,x,z,a,f,line]of[['Finn',14,57,'eat sea stew',()=>sp=maxSP(),'Sea ste
 talker(n,Z[0]+x+2,Z[1]+z,[line]);zUse(zc(x-2,z),a,()=>{f();zWin(n+' Inn: you feel rested')},2.5)}
 // Saffron Market and Tidemarket
 const port=placeNamed('Kia Optima').p;
-for(const[x,z,n]of[[Z[0]+40,Z[1]+4,'Saffron Market'],[port[0]-8,port[1]+8,'Tidemarket']]){const g=zAt(x,z,n,5);
+for(const[x,z,n]of[[Z[0]+49,Z[1]+10,'Saffron Market'],[port[0]-8,port[1]+8,'Tidemarket']]){const g=zAt(x,z,n,5);
 for(let i=0;i<5;i++){const dx=i*3-6,dz=i%2*4;box(2,1,1.2,0x8a5a2f,dx,.5,dz,g);box(2.4,.3,1.6,[0xc0392b,0xf0a020,0x2f5daa][i%3],dx,2.2,dz,g);ball(.3,0xffa030,dx,1.3,dz,g)}
 talker(n+' crier',g.position.x,g.position.z+3,['Hear ye! Fresh food, materials and pet treats today!'])}
 // farms outside the wall
@@ -1555,12 +1557,50 @@ const e=zAt(chest.position.x+14,chest.position.z+10,'Emberlings',2.5);for(let i=
 // wall beacons
 for(const[x,z]of[WALLS[0][0][1],WALLS[1][0][1],WALLS[1][0][2]]){const g=zAt(x+4,z+4,'Wall beacon',5);cyl(.6,.8,3,0x8b8b8b,0,1.5,0,8,g);const fire=ball(.7,0xff8020,0,3.6,0,g);fire.visible=false;zUse(g,'light the beacon',()=>{if(fire.visible)return;fire.visible=true;if(++lit<3)return zWin('Beacons lit: '+lit+'/3');
 serpent=new T.Group();scene.add(serpent);for(let i=0;i<14;i++)ball(1.4-i*.07,0x49d6c0,0,0,0,serpent);zWin('The sky serpent wakes!')},4)}
+
+// ===== Zeta city plan: roads, canals, gardens (ground) plus painted roofs (world map) =====
+let zMapArt;{const S=1024,k=S/142,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c},ground=mk(),g=ground.getContext('2d');let n=7;const rn=()=>(n=(n*16807)%2147483647)/2147483647;
+const P=(a,r)=>[S/2+Math.sin(a)*r*k,S/2+Math.cos(a)*r*k],ring=(r,w,c)=>{g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.arc(S/2,S/2,r*k,0,7);g.stroke()},ray=(a,r0,r1,w,c)=>{g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();g.moveTo(...P(a,r0));g.lineTo(...P(a,r1));g.stroke()};
+g.fillStyle='#d9cfbd';g.fillRect(0,0,S,S);
+for(let i=0;i<9000;i++){g.fillStyle=rn()<.5?'#cbbfa9':'#e6ddcb';g.fillRect(rn()*S,rn()*S,7,5)}
+for(const[a,r]of[[2.7,52],[-2.7,52],[.4,56],[-.45,55]]){const[x,y]=P(a,r);g.fillStyle='#86ad55';g.beginPath();g.arc(x,y,6*k,0,7);g.fill()}
+for(const[w,c]of[[5.6,'#8f8270'],[3.8,'#2f8fb0'],[1.2,'#7fd0e0']]){ring(37,w,c);ray(1.963,37,71,w,c);ray(-1.963,37,71,w,c)}
+for(const[w,c]of[[1,'#9c8a68'],[0,'#f1e3bd']]){ring(17,2.6+w,c);ring(50.5,3.4+w,c);ring(61,2.4+w,c);ring(69,3+w,c);
+for(let i=0;i<8;i++)ray(i*.785,8,71,(i%4?3.4:7)+w,c);ray(.785,8,71,7+w,c)}
+const map=mk(),m=map.getContext('2d');m.beginPath();m.arc(S/2,S/2,S/2-4,0,7);m.save();m.clip();m.drawImage(ground,0,0);
+const id=g.getImageData(0,0,S,S).data;
+for(let y=12;y<S;y+=21)for(let x=12+(y%42?10:0);x<S;x+=23){const i=(y*S+x)*4;if(!(id[i]<236&&id[i]>195&&id[i+2]>160))continue;
+m.fillStyle='#f3e8d0';m.fillRect(x-7,y-3,14,10);m.fillStyle=['#b5553f','#a8643c','#8f4b3a','#4f6a96'][rn()*4|0];m.beginPath();m.moveTo(x-9,y-2);m.lineTo(x,y-10);m.lineTo(x+9,y-2);m.fill()}
+m.restore();m.strokeStyle='#8d8578';m.lineWidth=16;m.beginPath();m.arc(S/2,S/2,S/2-9,0,7);m.stroke();
+const tower=(x,y,r,h)=>{m.fillStyle='#f4efe2';m.fillRect(x-r,y-h,r*2,h);m.fillStyle='#3f5a9c';m.beginPath();m.moveTo(x-r*1.4,y-h);m.lineTo(x,y-h-r*3);m.lineTo(x+r*1.4,y-h);m.fill()};
+for(let i=0;i<16;i++)tower(...P(i*.3927,69.5),11,22);
+{const[x,y]=P(3.1416,45);for(const[dx,r,h]of[[-48,13,44],[48,13,44],[-24,10,62],[24,10,62],[0,18,84]])tower(x+dx,y+30,r,h)}
+{const[x,y]=P(-1.571,44);for(const d of[-30,0,30])tower(x+d,y+20,11,d?34:56)}
+zMapArt=map;
+const t=new T.CanvasTexture(ground);t.anisotropy=8;const q=new T.Mesh(new T.CircleGeometry(71,96),new T.MeshToonMaterial({map:t,gradientMap:worldRamp}));q.rotation.x=-Math.PI/2;q.position.set(Z[0],.03,Z[1]);q.receiveShadow=true;scene.add(q)}
+// ===== Zeta Kingdom: plaza, avenue, cathedral, academy, market =====
+let orrery,rose;{const g=(x,z,n,y)=>zc(x,z,n,y),board=(x,z,n,msg)=>{const q=g(x,z,n,3.6);box(2.4,1.6,.2,0x8a5a2f,0,1.9,0,q);box(.2,1.2,.2,0x4a3b2a,-1,.6,0,q);box(.2,1.2,.2,0x4a3b2a,1,.6,0,q);zUse(q,'read the '+n.toLowerCase(),()=>pop(msg),2.5)},npc=(n,x,z,line)=>talker(n,Z[0]+x,Z[1]+z,[line]);
+board(8,40,'Party board','Looking for members: golem hunt, goose chase, lake riddle.');
+const way=g(-8,40,'Waystone',3.5);box(.9,2.6,.9,0x8a96a8,0,1.3,0,way);ball(.5,0x7fe9ff,0,3,0,way);zUse(way,'rest at the waystone',()=>{hp=maxHP();sp=maxSP();mp=maxMP();zWin('You feel refreshed.')},2.5);
+const ring=g(-13,55,'Duel ring',3);for(let i=0;i<14;i++){const a=i*.449;box(.3,.8,.3,0xc0392b,Math.sin(a)*4,.4,Math.cos(a)*4,ring)}let hits=0;npc('Sparring partner',-13,57,'Step in the ring and press F when you are ready. Only if you want to!');zUse(ring,'practice duel',()=>{if(++hits<3)zWin('Good hit! '+hits+'/3');else{hits=0;rpg.xp+=5;saveRPG();zWin('You won the friendly duel! +5 EXP')}},3);
+const sit=g(4.5,46,null);box(2.4,.5,.8,0x8a5a2f,0,.4,0,sit);zUse(sit,'sit by the fountain',()=>zWin('You sit, wave and enjoy the water.'),2);
+for(const z of[-24,-8,8,24])for(const x of[-5,5]){const b=g(x,z,null);box(.15,4,.15,0x4a3b2a,0,2,0,b);box(1,1.6,.1,z%16?0x2f5daa:0xc0392b,.55,3,0,b)}
+rose=g(0,-41.6,null);ball(1.4,0xff77cc,0,6.6,0,rose);
+npc('Guild registrar',-5,-36,'Sign here to join the Zeria Guild.');npc('Quest keeper',5,-36,'The quest hall is busy: geese, golems and riddles.');npc('Trophy keeper',-9,-37,'Our trophy nave honours last week\'s winners.');
+const bell=g(9,-38,'Bell tower',7);cyl(1,1.2,6,0xf4efe2,0,3,0,10,bell);ball(.6,0xe8c14a,0,6.4,0,bell);zUse(bell,'ring the lookout bell',()=>zWin('The bell rings across Zeta!'),2.5);
+orrery=g(-44,9,'Orrery',7);ball(.8,0xffd23f,0,4,0,orrery);for(let i=1;i<4;i++)ball(.35,[0x5cc8ff,0xff5b4d,0x6ee07a][i-1],i*1.3,4,0,orrery);
+const court=g(-33,8,'Practice court',3);ball(.7,0xc0392b,0,1.4,0,court);box(.3,1.4,.3,0x8a5a2f,0,.7,0,court);zUse(court,'practise a skill',()=>zWin('Nice form!'),2.5);
+const gh=g(-33,-9,'Glasshouse',4);box(4,2.4,3,0x9fe8d8,0,1.2,0,gh);zUse(gh,'brew a potion',()=>{hp=maxHP();zWin('A warm herb brew. Health restored.')},3.5);
+let step=0;[['moon',-48,13],['sun',-44,15],['star',-40,13]].forEach(([n,x,z],i)=>{const r=g(x,z,n+' rune',2.4);ball(.5,0xb58cff,0,.6,0,r);zUse(r,'touch the '+n+' rune',()=>{const want=[1,2,0][step];if(i!==want){step=0;return pop('The runes fade. Hint: sun, star, moon.')}if(++step<3)zWin('The rune glows.');else{step=0;zWin('Puzzle solved! A sparkle swirls around you.')}},1.6)});
+board(44,17,'Trading board','Wanted: wool and pumpkins. Offered: capes and pet treats.');
+[['Cooked food',43,6],['Crafting materials',55,6],['Pet treats',55,16]].forEach(([n,x,z])=>{const q=g(x,z,n,3.2);box(2.2,1,1.2,0x8a5a2f,0,.5,0,q);for(const d of[-.7,0,.7])ball(.3,0xffa030,d,1.3,0,q);box(2.6,.25,1.6,0xc0392b,0,2.4,0,q);ball(.3,0xffd23f,1.5,2.8,0,q);zUse(q,'browse '+n.toLowerCase(),()=>pop(n+': fresh today!'),2.2)})}
 function zTick(time){if(!player)return;const p=player.position;for(const{g}of ZT){const u=g.userData,o=g.position,d=Math.hypot(p.x-o.x,p.z-o.z);g.visible=d<90&&!u.got;
 if(geese.includes(g)&&d<4&&d>1.6){const x=o.x+(o.x-p.x)/d*.03,z=o.z+(o.z-p.z)/d*.03;if(land(x,z))o.set(x,0,z)}
 o.y=u.float>performance.now()?1.5+Math.sin(time*3)*.3:0;
 if(u.roam){u.h=u.h||o.clone();o.x=u.h.x+Math.sin(time*.3)*u.roam;g.rotation.y=Math.cos(time*.3)>0?1.57:-1.57}
 if(u.guide&&d<5&&o.distanceTo(u.guide.position)>2.5)o.lerp(u.guide.position,.006)}
 if(fed>=3&&Math.hypot(p.x-fox.position.x,p.z-fox.position.z)>2){fox.position.lerp(p,.04);fox.position.y=0}
+if(orrery)orrery.rotation.y=time*.5;
 if(serpent)serpent.children.forEach((c,i)=>{const a=time*.5-i*.12;c.position.set(p.x+Math.cos(a)*18,12+Math.sin(a*3)*2,p.z+Math.sin(a)*18)})}
 
 {const g=Q(3,795,372),m=talker('Friendly Golem',g[0],g[1],["Hello, small one. Golems of SunnFort like to talk.","Adventurers once called this island Paradise.","Sail north-east and you will reach Zerakia."]).g;
@@ -2349,6 +2389,7 @@ g.setTransform(k,0,0,k,W/2-world.cx*k,H/2-world.cz*k);drawGround(g,world.cx,worl
 // great walls and their towers, drawn on the world map
 if(world.k>=.12)for(const[pts,,col]of WALLS){g.strokeStyle='#'+col.toString(16).padStart(6,'0');g.lineWidth=4*u;g.beginPath();pts.forEach(p=>g.lineTo(...sc_(...p)));g.stroke();
 for(const p of pts){const[x,y]=sc_(...p);g.fillStyle='#cdbb97';g.fillRect(x-4*u,y-4*u,8*u,8*u);g.fillStyle=g.strokeStyle;g.fillRect(x-4*u,y-7*u,8*u,4*u)}}
+if(zMapArt&&world.k>=.2){const c=placeNamed('Zeta Kingdom').p,[x,y]=sc_(c[0]-74,c[1]-74);g.drawImage(zMapArt,x,y,148*k,148*k)}
 const touchUI=innerWidth<700||innerHeight<500?.9:1.12;drawLabels(g,sc_,world.k,W,H,u*touchUI);
 for(const m of marks()){const[x,y]=sc_(m.x,m.z);if(m.t==='dock'&&world.k<.8||m.t==='way0'&&world.k<.45)continue;drawMark(g,m.t,x,y,u*1.1,time)}
 for(const o of net.others.values())if(o.x<1500){const[x,y]=sc_(o.x,o.z);arrowAt(g,x,y,Math.PI-(o.g?o.g.rotation.y:0),u,'#2fa9ff')}
